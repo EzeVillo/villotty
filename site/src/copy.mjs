@@ -32,7 +32,6 @@ export const copy = {
     'demo.screenLabel': 'Salida de la consola de la demo',
     'demo.boxLabel': 'Cuadro de texto de la demo',
     'demo.placeholder': 'Escribí acá. Enter envía, Shift+Enter agrega una línea.',
-    'demo.direct': 'Modo directo',
     'demo.captionHtml':
       'Este cuadro es de verdad: seleccioná una palabra y escribí encima, o probá <kbd>Ctrl</kbd>+<kbd>Z</kbd>. La consola de esta página es una imitación; la de Villotty es la tuya.',
     'demo.noscript': 'La demo necesita JavaScript. El resto de la página no.',
@@ -108,17 +107,21 @@ export const copy = {
     'download.windows': 'Windows',
     'download.windowsMain': 'Instalador',
     'download.windowsAlt': 'Portable (.zip)',
-    'download.windowsNoteHtml':
-      'Windows 10 u 11, 64 bits. Puede aparecer «Windows protegió tu PC» porque la app no está firmada: tocá <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>.',
+    'download.windowsNote': 'Windows 10 u 11, 64 bits.',
+    'download.windowsFirstHtml':
+      'Puede aparecer «Windows protegió tu PC» porque la app no está firmada. Tocá <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>.',
     'download.mac': 'Mac',
     'download.macMain': 'Apple Silicon',
     'download.macAlt': 'Intel',
-    'download.macNoteHtml':
-      'Apple Silicon es una Mac con chip M1 o posterior (menú Apple → Acerca de esta Mac). La primera vez macOS la bloquea porque no está firmada. Abrila desde <strong>Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente</strong>. Si dice que está dañada, corré <code>xattr -cr /Applications/Villotty.app</code> en la Terminal.',
+    'download.macNote': 'Apple Silicon es chip M1 o posterior.',
+    'download.macFirstHtml':
+      'macOS la bloquea porque no está firmada. Abrila desde <strong>Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente</strong>. Si dice que está dañada, corré <code>xattr -cr /Applications/Villotty.app</code> en la Terminal.',
     'download.linux': 'Linux',
     'download.linuxMain': 'AppImage',
     'download.linuxAlt': '.deb (Debian, Ubuntu)',
-    'download.linuxNoteHtml': 'x86-64. Al AppImage dale permiso de ejecución (<code>chmod +x</code>) y abrilo.',
+    'download.linuxNote': 'x86-64.',
+    'download.linuxFirstHtml': 'Al AppImage dale permiso de ejecución (<code>chmod +x</code>) y abrilo.',
+    'download.firstTitle': 'La primera vez que la abras',
     'download.allHtml': 'Todas las versiones y el código están en <a href="https://github.com/EzeVillo/villotty">GitHub</a>.',
     'download.yours': 'Tu sistema',
 
@@ -200,7 +203,6 @@ export const copy = {
     'demo.screenLabel': 'Demo terminal output',
     'demo.boxLabel': 'Demo text box',
     'demo.placeholder': 'Type here. Enter sends, Shift+Enter adds a line.',
-    'demo.direct': 'Direct mode',
     'demo.captionHtml':
       'This box is real: select a word and type over it, or try <kbd>Ctrl</kbd>+<kbd>Z</kbd>. The terminal on this page is a mock-up; the one in Villotty is yours.',
     'demo.noscript': 'The demo needs JavaScript. The rest of the page does not.',
@@ -276,17 +278,21 @@ export const copy = {
     'download.windows': 'Windows',
     'download.windowsMain': 'Installer',
     'download.windowsAlt': 'Portable (.zip)',
-    'download.windowsNoteHtml':
-      'Windows 10 or 11, 64-bit. You may see “Windows protected your PC” because the app isn’t signed: click <strong>More info</strong>, then <strong>Run anyway</strong>.',
+    'download.windowsNote': 'Windows 10 or 11, 64-bit.',
+    'download.windowsFirstHtml':
+      'You may see “Windows protected your PC” because the app isn’t signed. Click <strong>More info</strong>, then <strong>Run anyway</strong>.',
     'download.mac': 'Mac',
     'download.macMain': 'Apple Silicon',
     'download.macAlt': 'Intel',
-    'download.macNoteHtml':
-      'Apple Silicon means a Mac with an M1 chip or later (Apple menu → About This Mac). The first time, macOS blocks it because it isn’t signed. Open it from <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. If it says the app is damaged, run <code>xattr -cr /Applications/Villotty.app</code> in Terminal.',
+    'download.macNote': 'Apple Silicon means an M1 chip or later.',
+    'download.macFirstHtml':
+      'macOS blocks it because it isn’t signed. Open it from <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. If it says the app is damaged, run <code>xattr -cr /Applications/Villotty.app</code> in Terminal.',
     'download.linux': 'Linux',
     'download.linuxMain': 'AppImage',
     'download.linuxAlt': '.deb (Debian, Ubuntu)',
-    'download.linuxNoteHtml': 'x86-64. Make the AppImage executable (<code>chmod +x</code>) and open it.',
+    'download.linuxNote': 'x86-64.',
+    'download.linuxFirstHtml': 'Make the AppImage executable (<code>chmod +x</code>) and open it.',
+    'download.firstTitle': 'The first time you open it',
     'download.allHtml': 'Every version and the source code are on <a href="https://github.com/EzeVillo/villotty">GitHub</a>.',
     'download.yours': 'Your system',
 

@@ -91,7 +91,6 @@
             </div>
             <div class="toolbar" aria-hidden="true">
               <span class="toolbar-shell">bash</span>
-              <span class="toolbar-direct">{{t:demo.direct}} <kbd>Ctrl+Shift+D</kbd></span>
             </div>
           </div>
         </div>
@@ -221,20 +220,37 @@
           <h3 id="dl-windows">{{t:download.windows}} <span class="yours">{{t:download.yours}}</span></h3>
           <a class="button" href="{{v:dlWindows}}" data-umami-event="download_click" data-umami-event-os="windows" data-umami-event-format="exe">{{t:download.windowsMain}} <small>.exe</small></a>
           <a class="alt" href="{{v:dlWindowsZip}}" data-umami-event="download_click" data-umami-event-os="windows" data-umami-event-format="zip">{{t:download.windowsAlt}}</a>
-          <p class="note">{{h:download.windowsNoteHtml}}</p>
+          <p class="note">{{t:download.windowsNote}}</p>
         </article>
         <article class="platform" data-os="mac" aria-labelledby="dl-mac">
           <h3 id="dl-mac">{{t:download.mac}} <span class="yours">{{t:download.yours}}</span></h3>
           <a class="button" href="{{v:dlMacArm}}" data-umami-event="download_click" data-umami-event-os="mac" data-umami-event-format="dmg-arm64">{{t:download.macMain}} <small>.dmg</small></a>
           <a class="alt" href="{{v:dlMacIntel}}" data-umami-event="download_click" data-umami-event-os="mac" data-umami-event-format="dmg-x64">{{t:download.macAlt}} <small>.dmg</small></a>
-          <p class="note">{{h:download.macNoteHtml}}</p>
+          <p class="note">{{t:download.macNote}}</p>
         </article>
         <article class="platform" data-os="linux" aria-labelledby="dl-linux">
           <h3 id="dl-linux">{{t:download.linux}} <span class="yours">{{t:download.yours}}</span></h3>
           <a class="button" href="{{v:dlAppImage}}" data-umami-event="download_click" data-umami-event-os="linux" data-umami-event-format="appimage">{{t:download.linuxMain}}</a>
           <a class="alt" href="{{v:dlDeb}}" data-umami-event="download_click" data-umami-event-os="linux" data-umami-event-format="deb">{{t:download.linuxAlt}}</a>
-          <p class="note">{{h:download.linuxNoteHtml}}</p>
+          <p class="note">{{t:download.linuxNote}}</p>
         </article>
+      </div>
+      <div class="first-open">
+        <h3>{{t:download.firstTitle}}</h3>
+        <dl>
+          <div>
+            <dt>{{t:download.windows}}</dt>
+            <dd>{{h:download.windowsFirstHtml}}</dd>
+          </div>
+          <div>
+            <dt>{{t:download.mac}}</dt>
+            <dd>{{h:download.macFirstHtml}}</dd>
+          </div>
+          <div>
+            <dt>{{t:download.linux}}</dt>
+            <dd>{{h:download.linuxFirstHtml}}</dd>
+          </div>
+        </dl>
       </div>
       <p class="download-all">{{h:download.allHtml}}</p>
     </section>

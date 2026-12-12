@@ -496,23 +496,6 @@ code {
   color: var(--term-fg);
 }
 
-.toolbar-direct {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px 4px 12px;
-  border: 1px solid var(--term-line);
-  border-radius: 7px;
-  color: var(--term-fg);
-}
-
-.toolbar-direct kbd {
-  font-size: 0.72rem;
-  background: transparent;
-  border-color: var(--term-line);
-  color: var(--term-muted);
-}
-
 .demo figcaption {
   margin-top: 16px;
   max-width: 70ch;
@@ -784,14 +767,43 @@ code {
 }
 
 .platform .note {
-  margin-top: auto;
-  padding-top: 8px;
   color: var(--muted);
   font-size: 0.92rem;
   line-height: 1.55;
 }
 
-.platform .note strong {
+/* Los pasos de la primera vez van en filas y no en las tarjetas: los textos
+   tienen largos muy distintos y dejaban huecos en las más cortas. */
+.first-open {
+  margin-top: 36px;
+}
+
+.first-open dl {
+  margin: 14px 0 0;
+}
+
+.first-open dl > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 70ch);
+  gap: 4px 24px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.first-open dt {
+  font-weight: 700;
+}
+
+.first-open dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.first-open dd code {
+  white-space: nowrap;
+}
+
+.first-open dd strong {
   color: var(--ink);
   font-weight: 700;
 }
@@ -918,12 +930,13 @@ code {
     padding: 12px;
   }
 
-  .toolbar-direct {
-    display: none;
+  .copy-pair,
+  .first-open dl > div {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .copy-pair {
-    grid-template-columns: minmax(0, 1fr);
+  .first-open dd code {
+    white-space: normal;
   }
 
   /* La tabla pasa a una tarjeta por fila, con el nombre de cada columna. */
