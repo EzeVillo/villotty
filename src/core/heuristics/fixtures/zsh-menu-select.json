@@ -1,0 +1,39 @@
+{
+  "name": "zsh-menu-select",
+  "program": "zsh (menu select)",
+  "cols": 80,
+  "rows": 24,
+  "note": "Grabada por scripts/measure/suggestions.ts (caso zsh-menu-select).",
+  "steps": [
+    {
+      "label": "inicio",
+      "send": "",
+      "output": "\u001b[1m\u001b[7m%\u001b[27m\u001b[1m\u001b[0m                                                                               \r \r\r\u001b[0m\u001b[27m\u001b[24m\u001b[J\u001b]133;D;0\u0007\u001b]133;A\u0007/tmp/villotty-measure/zsh % \u001b]133;B\u0007\u001b[K\u001b[?1h\u001b=\u001b[?2004h"
+    },
+    {
+      "label": "escribe ls villotty-",
+      "send": "ls villotty-",
+      "output": "l\bls villotty-"
+    },
+    {
+      "label": "tecla tab",
+      "send": "\t",
+      "output": "\u0007\r\r\n\u001b[1mfile\u001b[0m\r\n\u001b[Jvillotty-alfa.txt\u001b[27m  \u001b[27m\u001b[Jvillotty-beta.txt\u001b[27m  \u001b[27m\u001b[Jvillotty-gama.txt\u001b[27m\u001b[J\u001b[A\u001b[A\u001b[0m\u001b[27m\u001b[24m\r\u001b[28Cls villotty-\u001b[K"
+    },
+    {
+      "label": "tecla tab",
+      "send": "\t",
+      "output": "alfa.txt\r\r\n\u001b[1mfile\u001b[0m\u001b[K\u001b[K\r\n\u001b[J\u001b[7mvillotty-alfa.txt\u001b[27m  \u001b[27m\u001b[Jvillotty-beta.txt\u001b[27m  \u001b[27m\u001b[Jvillotty-gama.txt\u001b[27m\u001b[J\u001b[A\u001b[A\u001b[0m\u001b[27m\u001b[24m\r\u001b[28Cls villotty-alfa.txt\u001b[K"
+    },
+    {
+      "label": "tecla right",
+      "send": "\u001bOC",
+      "output": "\r\r\n\u001b[1B\u001b[7mvillotty-alfa.txt\u001b[27m  \u001b[27m\r\u001b[7mvillotty-alfa.txt\u001b[27m  \u001b[27m\r\u001b[A\u001b[A\u001b[0m\u001b[27m\u001b[24m\r\u001b[28Cls villotty-alfa.txt\u001b[K\u001b[8Dbet\u001b[5C\r\r\n\u001b[1B\u001b[19C\u001b[7mvillotty-beta.txt\u001b[27m  \u001b[27m\rvillotty-alfa.txt\u001b[27m  \u001b[27m\r\u001b[A\u001b[A\u001b[0m\u001b[27m\u001b[24m\r\u001b[28Cls villotty-beta.txt\u001b[K"
+    },
+    {
+      "label": "tecla escape",
+      "send": "\u001b",
+      "output": ""
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "name": "villotty",
+  "version": "0.0.1",
+  "private": true,
+  "description": "App de escritorio: una consola real por detrás y un cuadro de texto cómodo adelante.",
+  "homepage": "https://villotty.ezevillo.com/",
+  "author": "EzeVillo <ezevillodev@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EzeVillo/villotty.git"
+  },
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.mjs",
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "test": "node --test \"src/core/**/*.test.ts\"",
+    "test:e2e": "node --test --test-concurrency=1 \"e2e/**/*.test.ts\"",
+    "test:linux": "docker build -f docker/linux/Dockerfile -t villotty-linux . && docker run --rm --init villotty-linux",
+    "dist": "electron-vite build && electron-builder --win",
+    "dist:dir": "electron-vite build && electron-builder --dir --win",
+    "dist:linux": "electron-vite build && electron-builder --linux",
+    "dist:mac": "electron-vite build && electron-builder --mac",
+    "site:capture": "node scripts/site/capture-docker.mjs",
+    "site:build": "node scripts/site/build.mjs",
+    "site:check": "node scripts/site/check.mjs",
+    "site:preview": "node scripts/site/build.mjs && node scripts/site/serve.mjs",
+    "site:og": "node scripts/site/og.mjs",
+    "measure:suggestions": "node scripts/measure/suggestions.ts",
+    "measure:suggestions:linux": "docker build -f docker/measure/Dockerfile -t villotty-measure . && docker run --rm --init villotty-measure"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "node-pty": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@xterm/headless": "^6.0.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

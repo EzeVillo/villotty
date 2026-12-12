@@ -1,0 +1,39 @@
+{
+  "name": "zsh-menu-select-comandos",
+  "program": "zsh (menu select)",
+  "cols": 80,
+  "rows": 24,
+  "note": "Grabada por scripts/measure/suggestions.ts (caso zsh-menu-select-comandos).",
+  "steps": [
+    {
+      "label": "inicio",
+      "send": "",
+      "output": "\u001b[1m\u001b[7m%\u001b[27m\u001b[1m\u001b[0m                                                                               \r \r\r\u001b[0m\u001b[27m\u001b[24m\u001b[J\u001b]133;D;0\u0007\u001b]133;A\u0007/tmp/villotty-measure/zsh % \u001b]133;B\u0007\u001b[K\u001b[?1h\u001b=\u001b[?2004h"
+    },
+    {
+      "label": "escribe git ch",
+      "send": "git ch",
+      "output": "g\bgit ch"
+    },
+    {
+      "label": "tecla tab",
+      "send": "\t",
+      "output": "e"
+    },
+    {
+      "label": "tecla tab",
+      "send": "\t",
+      "output": "\u0007\r\r\n\u001b[1mmain porcelain command\u001b[0m\r\n\u001b[1mplumbing manipulator command\u001b[0m\r\n\u001b[1mplumbing interrogator command\u001b[0m\r\n\u001b[1mplumbing internal helper command\u001b[0m\r\ncheck-attr       -- display gitattributes information\u001b[27m\r\ncheck-ignore     -- debug gitignore/exclude files\u001b[27m\r\ncheck-mailmap    -- show canonical names and email addresses of contacts\u001b[27m\r\ncheck-ref-format -- ensure that a reference name is well formed\u001b[27m\r\ncheckout         -- checkout branch or paths to working tree\u001b[27m\r\ncheckout-index   -- copy files from index to working directory\u001b[27m\r\ncherry           -- find commits not merged upstream\u001b[27m\r\n\u001b[Jcherry-pick      -- apply changes introduced by some existing commits\u001b[27m\u001b[J\u001b[12A\u001b[0m\u001b[27m\u001b[24m\r\u001b[28Cgit che\u001b[K"
+    },
+    {
+      "label": "tecla tab",
+      "send": "\t",
+      "output": "ck-attr\r\r\n\u001b[1mmain porcelain command\u001b[0m\u001b[K\u001b[K\r\n\u001b[1mplumbing manipulator command\u001b[0m\u001b[K\u001b[K\r\n\u001b[1mplumbing interrogator command\u001b[0m\u001b[K\u001b[K\r\n\u001b[1mplumbing internal helper command\u001b[0m\u001b[K\u001b[K\r\n\u001b[7mcheck-attr       -- display gitattributes information\u001b[27m\u001b[K\u001b[27m\u001b[K\r\ncheck-ignore     -- debug gitignore/exclude files\u001b[K\u001b[27m\u001b[K\r\ncheck-mailmap    -- show canonical names and email addresses of contacts\u001b[K\u001b[27m\u001b[K\r\ncheck-ref-format -- ensure that a reference name is well formed\u001b[K\u001b[27m\u001b[K\r\ncheckout         -- checkout branch or paths to working tree\u001b[K\u001b[27m\u001b[K\r\ncheckout-index   -- copy files from index to working directory\u001b[K\u001b[27m\u001b[K\r\ncherry           -- find commits not merged upstream\u001b[K\u001b[27m\u001b[K\r\n\u001b[Jcherry-pick      -- apply changes introduced by some existing commits\u001b[K\u001b[27m\u001b[J\u001b[12A\u001b[0m\u001b[27m\u001b[24m\r\u001b[28Cgit check-attr\u001b[K"
+    },
+    {
+      "label": "tecla down",
+      "send": "\u001bOB",
+      "output": "\r\r\n\u001b[4B\u001b[7mcheck-attr       -- display gitattributes information\u001b[27m\u001b[K\u001b[27m\r\u001b[7mcheck-attr       -- display gitattributes information\u001b[27m\u001b[K\u001b[27m\r\u001b[5A\u001b[0m\u001b[27m\u001b[24m\r\u001b[28Cgit check-attr\u001b[K\b\b\b\bignore\r\r\n\u001b[4Bcheck-attr       -- display gitattributes information\u001b[K\u001b[27m\r\u001b[1B\u001b[7mcheck-ignore     -- debug gitignore/exclude files\u001b[27m\u001b[K\u001b[27m\r\u001b[6A\u001b[0m\u001b[27m\u001b[24m\r\u001b[28Cgit check-ignore\u001b[K"
+    }
+  ]
+}

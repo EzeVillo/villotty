@@ -1,0 +1,67 @@
+# Publica la landing (site/) en villotty.ezevillo.com con un tag landing-vX.Y.Z.
+# Va aparte de los releases de la app: la landing tiene su propio ritmo.
+# Hacen falta los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID.
+
+name: release-landing
+
+on:
+  push:
+    tags:
+      - 'landing-v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: landing-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Tag de la landing
+        run: |
+          if ! printf '%s\n' "$GITHUB_REF_NAME" | grep -Eq '^landing-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+            echo "Se esperaba un tag landing-vX.Y.Z; llegó ${GITHUB_REF_NAME}." >&2
+            exit 1
+          fi
+
+      - name: Configuración de Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN_CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "$CLOUDFLARE_API_TOKEN_CONFIGURED" != true ]; then
+            echo "Falta el secreto CLOUDFLARE_API_TOKEN del repositorio." >&2
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Falta el secreto CLOUDFLARE_ACCOUNT_ID del repositorio." >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # El build de la landing usa la copia real de la app (src/core), que
+      # necesita @xterm/headless.
+      - name: Dependencias
+        run: npm ci
+
+      - name: Armar y verificar la landing
+        run: npm run site:check
+
+      - name: Publicar
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.173.0 deploy --config wrangler.jsonc --message "$GITHUB_REF_NAME ($GITHUB_SHA)"

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    />
+    <title>Villotty</title>
+  </head>
+  <body>
+    <header id="tabbar">
+      <div id="tablist" role="tablist"></div>
+      <button type="button" id="tab-new"></button>
+      <button type="button" id="settings-open" disabled></button>
+    </header>
+    <p id="boot-error" role="status" hidden></p>
+    <div id="panes">
+      <section id="home" hidden>
+        <div class="home-inner">
+          <div class="home-head">
+            <div class="home-head-text">
+              <h1 id="home-title"></h1>
+              <p id="home-tagline"></p>
+            </div>
+            <div class="home-language">
+              <label id="home-language-label" for="home-language"></label>
+              <select id="home-language">
+                <option value="auto"></option>
+                <option value="es"></option>
+                <option value="en"></option>
+              </select>
+            </div>
+          </div>
+          <div class="home-block">
+            <h2 id="home-open-title" class="home-heading"></h2>
+            <div id="home-shells" role="group" aria-labelledby="home-open-title"></div>
+            <p id="home-notice" class="home-note" role="status"></p>
+          </div>
+          <div class="home-block">
+            <h2 id="home-question" class="home-heading"></h2>
+            <div class="home-choices" role="group" aria-labelledby="home-question">
+              <button type="button" id="home-mode-console" class="home-choice" aria-pressed="false">
+                <span class="home-choice-title" id="home-console-title"></span>
+                <span class="home-choice-help" id="home-console-help"></span>
+              </button>
+              <button type="button" id="home-mode-editor" class="home-choice" aria-pressed="false">
+                <span class="home-choice-title" id="home-editor-title"></span>
+                <span class="home-choice-help" id="home-editor-help"></span>
+              </button>
+            </div>
+            <p id="home-mode-status" class="home-note" role="status"></p>
+          </div>
+          <ul id="home-help">
+            <li id="home-help-box"></li>
+            <li id="home-help-direct"></li>
+            <li id="home-help-reread"></li>
+            <li id="home-help-tabs"></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+    <div id="tab-menu" role="menu" hidden>
+      <button type="button" id="tab-rename" role="menuitem"></button>
+    </div>
+    <template id="pane-template">
+      <section class="pane" hidden>
+        <div class="view">
+          <div class="term"></div>
+        </div>
+        <div class="bar">
+          <div class="composer">
+            <div class="sync-banner" role="status" hidden>
+              <p class="sync-text"></p>
+              <button type="button" class="sync-fix"></button>
+            </div>
+            <div class="menu" role="listbox" hidden></div>
+            <div class="field">
+              <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+              <textarea class="box" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="shell-row">
+              <label class="shell-label"></label>
+              <select class="shell"></select>
+            </div>
+            <div class="status">
+              <p class="direct-flag"></p>
+              <p class="notice" role="status"></p>
+            </div>
+            <p class="size"></p>
+            <button type="button" class="direct-toggle" aria-pressed="false"><span class="direct-label"></span><kbd class="direct-key" aria-hidden="true"></kbd></button>
+          </div>
+        </div>
+      </section>
+    </template>
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <h2 id="settings-title"></h2>
+      <div class="shortcut-row language-row">
+        <label class="name" id="language-label" for="language"></label>
+        <select id="language">
+          <option value="auto"></option>
+          <option value="es"></option>
+          <option value="en"></option>
+        </select>
+      </div>
+      <div class="shortcut-row default-shell-row">
+        <label class="name" id="default-shell-label" for="default-shell"></label>
+        <select id="default-shell" aria-describedby="default-shell-help"></select>
+      </div>
+      <p id="default-shell-help" class="hint"></p>
+      <div class="shortcut-row startup-row">
+        <label class="name" id="startup-label" for="startup"></label>
+        <select id="startup">
+          <option value="tabs"></option>
+          <option value="console"></option>
+          <option value="home"></option>
+        </select>
+      </div>
+      <div class="shortcut-row box-mode-row">
+        <label class="name" id="box-mode-label" for="box-mode"></label>
+        <select id="box-mode" aria-describedby="box-mode-help">
+          <option value="console"></option>
+          <option value="editor"></option>
+        </select>
+      </div>
+      <p id="box-mode-help" class="hint"></p>
+      <div class="shortcut-row shell-integration-row">
+        <label class="name" id="shell-integration-label" for="shell-integration"></label>
+        <select id="shell-integration" aria-describedby="shell-integration-help">
+          <option value="on"></option>
+          <option value="off"></option>
+        </select>
+      </div>
+      <p id="shell-integration-help" class="hint"></p>
+      <div class="shortcut-row">
+        <span class="name" id="shortcut-name"></span>
+        <strong id="shortcut-label"></strong>
+        <button type="button" id="shortcut-change"></button>
+        <button type="button" id="shortcut-reset"></button>
+      </div>
+      <div class="shortcut-row">
+        <span class="name" id="reread-shortcut-name"></span>
+        <strong id="reread-shortcut-label"></strong>
+        <button type="button" id="reread-shortcut-change"></button>
+        <button type="button" id="reread-shortcut-reset"></button>
+      </div>
+      <p id="reread-shortcut-help" class="hint"></p>
+      <p id="shortcut-status" class="hint" role="status"></p>
+      <section class="support" aria-labelledby="support-title">
+        <h3 id="support-title"></h3>
+        <p id="support-help" class="hint"></p>
+        <div class="support-links">
+          <button type="button" data-support="star"></button>
+          <button type="button" data-support="bug"></button>
+          <button type="button" data-support="sponsor"></button>
+          <button type="button" data-support="contact"></button>
+        </div>
+      </section>
+      <div class="dialog-actions">
+        <button type="button" id="settings-close"></button>
+      </div>
+    </dialog>
+    <script type="module" src="./src/renderer.ts"></script>
+  </body>
+</html>

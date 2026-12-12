@@ -1,0 +1,152 @@
+# Pruebas en Windows, Linux y Mac. En cada sistema: tipos, pruebas del
+# núcleo, build, pruebas de la app real (e2e/: la prueba de humo y la de la
+# interfaz), empaquetado y las mismas pruebas sobre la app empaquetada. Los
+# instaladores quedan como artefactos de la corrida.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            dist: --win
+            executable: release/win-unpacked/Villotty.exe
+            artifacts: |
+              release/*.exe
+              release/*.zip
+          - name: Linux
+            os: ubuntu-24.04
+            dist: --linux
+            executable: release/linux-unpacked/villotty
+            artifacts: |
+              release/*.AppImage
+              release/*.deb
+          - name: Mac
+            os: macos-latest
+            dist: --mac
+            # macos-latest es arm64. El .dmg de x64 se arma pero no se abre acá.
+            executable: release/mac-arm64/Villotty.app/Contents/MacOS/Villotty
+            artifacts: |
+              release/*.dmg
+
+    env:
+      # La app sale sin firmar: que electron-builder no busque un certificado.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pantalla virtual (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb xauth
+
+      # En Linux node-pty se compila acá (no trae binarios para Linux).
+      - name: Dependencias
+        run: npm ci
+
+      # Electron 45 baja su binario al primer uso, no al instalar.
+      - name: Binario de Electron
+        run: node node_modules/electron/install.js
+
+      - name: Tipos
+        run: npx tsc -p .
+
+      - name: Pruebas del núcleo
+        run: npm test
+
+      # La landing (site/) es la misma en cualquier sistema: alcanza con uno.
+      - name: Landing
+        if: runner.os == 'Linux'
+        run: npm run site:check
+
+      - name: Build
+        run: npm run build
+
+      - name: Prueba de humo
+        if: runner.os != 'Linux'
+        run: npm run test:e2e
+
+      - name: Prueba de humo (xvfb)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a --server-args="-screen 0 1280x800x24" npm run test:e2e
+
+      - name: Empaquetado
+        run: npx electron-builder ${{ matrix.dist }} --publish never
+
+      - name: Prueba de humo de la app empaquetada
+        if: runner.os != 'Linux'
+        env:
+          VILLOTTY_E2E_EXECUTABLE: ${{ matrix.executable }}
+        run: npm run test:e2e
+
+      - name: Prueba de humo de la app empaquetada (xvfb)
+        if: runner.os == 'Linux'
+        env:
+          VILLOTTY_E2E_EXECUTABLE: ${{ matrix.executable }}
+        run: xvfb-run -a --server-args="-screen 0 1280x800x24" npm run test:e2e
+
+      - name: Instaladores
+        uses: actions/upload-artifact@v7
+        with:
+          name: villotty-${{ runner.os }}
+          path: ${{ matrix.artifacts }}
+          if-no-files-found: error
+          retention-days: 14
+
+  # Con un tag vX.Y.Z (igual a la versión de package.json), junta los
+  # instaladores de los tres sistemas en un release en borrador. Se publica a
+  # mano desde GitHub: recién ahí lo ven los enlaces de la landing
+  # (releases/latest/download/...).
+  release:
+    name: Release
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: El tag coincide con package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "El tag $GITHUB_REF_NAME no coincide con package.json ($version)." >&2
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: villotty-*
+          path: release
+          merge-multiple: true
+
+      - name: Release en borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --draft --title "Villotty $GITHUB_REF_NAME" --generate-notes

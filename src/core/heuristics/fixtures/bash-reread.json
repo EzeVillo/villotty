@@ -1,0 +1,39 @@
+{
+  "name": "bash-reread",
+  "program": "git-bash",
+  "cols": 80,
+  "rows": 24,
+  "note": "Historial con flecha arriba y Tab que completa villotty-unico.txt.",
+  "steps": [
+    {
+      "label": "inicio",
+      "send": "",
+      "output": "\u001b[?9001h\u001b[?1004h"
+    },
+    {
+      "label": "marca",
+      "send": "echo villotty-hist-marker\r",
+      "output": "\u001b[?2004h\u001b[?25l\u001b[2J\u001b[m\u001b[H\u001b]0;C:\\Program Files\\Git\\bin\\bash.exe\u0007\u001b[?25h\u001b[32m\r\nusuario_villo@ezevillo \u001b[35mMINGW64 \u001b[33m~/AppData/Local/Temp/villotty-capture-reread-bash\u001b[m\r\n$ \u001b]0;MINGW64:/c/Users/usuario_villo/AppData/Local/Temp/villotty-capture-reread-bash\u0007\u001b[?2004lecho villotty-hist-marker\r\nvillotty-hist-marker\r\n\u001b[?2004h\u001b[32m\r\nusuario_villo@ezevillo \u001b[35mMINGW64 \u001b[33m~/AppData/Local/Temp/villotty-capture-reread-bash\u001b[m\r\n$ "
+    },
+    {
+      "label": "arriba",
+      "send": "\u001b[A",
+      "output": "echo villotty-hist-marker"
+    },
+    {
+      "label": "limpiar",
+      "send": "\u0003",
+      "output": "^C\u001b[?2004l\u001b[?2004h\u001b[?2004l\r\n\u001b[?2004h\u001b[32m\r\nusuario_villo@ezevillo \u001b[35mMINGW64 \u001b[33m~/AppData/Local/Temp/villotty-capture-reread-bash\u001b[m\r\n$ "
+    },
+    {
+      "label": "tipo",
+      "send": "cat villotty-un",
+      "output": "cat villotty-un"
+    },
+    {
+      "label": "tab",
+      "send": "\t",
+      "output": "ico.txt "
+    }
+  ]
+}

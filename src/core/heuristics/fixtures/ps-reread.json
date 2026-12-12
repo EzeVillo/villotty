@@ -1,0 +1,39 @@
+{
+  "name": "ps-reread",
+  "program": "powershell",
+  "cols": 100,
+  "rows": 24,
+  "note": "Historial con flecha arriba y Tab que completa villotty-unico.txt.",
+  "steps": [
+    {
+      "label": "inicio",
+      "send": "",
+      "output": "\u001b[?9001h\u001b[?1004h\u001b[?25l\u001b[2J\u001b[m\u001b[HPS C:\\Users\\usuario_villo\\AppData\\Local\\Temp\\villotty-capture-reread-ps>\u001b[1C\u001b]0;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\u0007\u001b[?25h"
+    },
+    {
+      "label": "marca",
+      "send": "echo villotty-hist-marker\r",
+      "output": "\u001b[?25l\u001b[93mecho \u001b[37mvillotty-hist-marker\r\n\u001b[?25h\u001b[mvillotty-hist-marker\r\nPS C:\\Users\\usuario_villo\\AppData\\Local\\Temp\\villotty-capture-reread-ps> "
+    },
+    {
+      "label": "arriba",
+      "send": "\u001b[A",
+      "output": "\u001b[?25l\u001b[93mecho \u001b[37mvillotty-hist-marker\u001b[?25h"
+    },
+    {
+      "label": "limpiar",
+      "send": "\u0003",
+      "output": "\u001b[m\u001b[?25l\u001b[93m\u001b[3;74Hecho \u001b[37mvillotty-hist-marker\u001b[91m^C\u001b[m\r\nPS C:\\Users\\usuario_villo\\AppData\\Local\\Temp\\villotty-capture-reread-ps> \u001b[?25h"
+    },
+    {
+      "label": "tipo",
+      "send": "Get-Item .\\villotty-un",
+      "output": "\u001b[?25l\u001b[93mG\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\bGe\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-I\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-It\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Ite\u001b[?25h\u001b[?25l\u001b[m\u001b[93m\u001b[4;74HGet-Item\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\v\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\vi\u001b[?25h\u001b[?25l\u001b[m\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\vil\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\vill\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\villo\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\villot\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\villott\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\villotty\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\villotty-\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\villotty-u\u001b[?25h\u001b[?25l\u001b[m\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\villotty-un\u001b[?25h"
+    },
+    {
+      "label": "tab",
+      "send": "\t",
+      "output": "\u001b[m\u001b[?25l\u001b[93m\u001b[4;74HGet-Item \u001b[37m.\\villotty-unico.txt\u001b[?25h"
+    }
+  ]
+}

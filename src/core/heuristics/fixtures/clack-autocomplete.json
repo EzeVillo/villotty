@@ -1,0 +1,29 @@
+{
+  "name": "clack-autocomplete",
+  "program": "Clack autocomplete",
+  "cols": 80,
+  "rows": 24,
+  "note": "Grabada por scripts/measure/suggestions.ts (caso clack-autocomplete).",
+  "steps": [
+    {
+      "label": "inicio",
+      "send": "",
+      "output": "\u001b[?25l\u001b[90m│\u001b[39m\r\n\u001b[36m◆\u001b[39m  Rama\r\n\u001b[36m│\u001b[39m\r\n\u001b[36m│\u001b[39m  \u001b[2mSearch:\u001b[22m \u001b[7m\u001b[8m_\u001b[28m\u001b[27m\r\n\u001b[36m│\u001b[39m  \u001b[32m●\u001b[39m main\r\n\u001b[36m│\u001b[39m  \u001b[2m○\u001b[22m \u001b[2mdevelop\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[2m○\u001b[22m \u001b[2mfeature/login\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[2m○\u001b[22m \u001b[2mfeature/menu\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[2m○\u001b[22m \u001b[2mfix/typo\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[2m○\u001b[22m \u001b[2mrelease/1.0\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[2m↑/↓\u001b[22m to select • \u001b[2mEnter:\u001b[22m confirm • \u001b[2mType:\u001b[22m to search\r\n\u001b[36m└\u001b[39m"
+    },
+    {
+      "label": "escribe fe",
+      "send": "fe",
+      "output": "\u001b[999D\u001b[11A\u001b[3B\u001b[J\u001b[36m│\u001b[39m  \u001b[2mSearch:\u001b[22m f█\u001b[2m (3 matches)\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[32m●\u001b[39m feature/login\r\n\u001b[36m│\u001b[39m  \u001b[2m○\u001b[22m \u001b[2mfeature/menu\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[2m○\u001b[22m \u001b[2mfix/typo\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[2m↑/↓\u001b[22m to select • \u001b[2mEnter:\u001b[22m confirm • \u001b[2mType:\u001b[22m to search\r\n\u001b[36m└\u001b[39m\u001b[999D\u001b[8A\u001b[3B\u001b[J\u001b[36m│\u001b[39m  \u001b[2mSearch:\u001b[22m fe█\u001b[2m (2 matches)\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[32m●\u001b[39m feature/login\r\n\u001b[36m│\u001b[39m  \u001b[2m○\u001b[22m \u001b[2mfeature/menu\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[2m↑/↓\u001b[22m to select • \u001b[2mEnter:\u001b[22m confirm • \u001b[2mType:\u001b[22m to search\r\n\u001b[36m└\u001b[39m"
+    },
+    {
+      "label": "tecla down",
+      "send": "\u001b[B",
+      "output": "\u001b[999D\u001b[7A\u001b[3B\u001b[J\u001b[36m│\u001b[39m  \u001b[2mSearch:\u001b[22m \u001b[2mfe\u001b[22m\u001b[2m (2 matches)\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[2m○\u001b[22m \u001b[2mfeature/login\u001b[22m\r\n\u001b[36m│\u001b[39m  \u001b[32m●\u001b[39m feature/menu\r\n\u001b[36m│\u001b[39m  \u001b[2m↑/↓\u001b[22m to select • \u001b[2mEnter:\u001b[22m confirm • \u001b[2mType:\u001b[22m to search\r\n\u001b[36m└\u001b[39m"
+    },
+    {
+      "label": "manda",
+      "send": "\u0003",
+      "output": "\u001b[999D\u001b[7A\u001b[1B\u001b[J\u001b[31m■\u001b[39m  Rama\r\n\u001b[90m│\u001b[39m  \u001b[9m\u001b[2mfe\u001b[22m\u001b[29m\r\n\u001b[?25hcancelado\r\n"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Redirecciones permanentes a la URL canónica de cada página. Sin esto,
+# html_handling de Cloudflare contesta estas variantes con 307 (temporal).
+/index.html  /  301
+/es  /es/  301
+/es/index.html  /es/  301

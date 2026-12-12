@@ -1,0 +1,20 @@
+// Landing de Villotty en Cloudflare (Workers con assets estáticos), en
+// villotty.ezevillo.com. Los archivos salen de `npm run site:build` (dist/site).
+// Se publica con un tag landing-vX.Y.Z (.github/workflows/release-landing.yml).
+{
+  "name": "ezevillo-villotty",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist/site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "villotty.ezevillo.com",
+      "custom_domain": true
+    }
+  ]
+}

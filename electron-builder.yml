@@ -1,0 +1,124 @@
+# Empaquetado de Villotty. La versión sale de package.json.
+# Los instaladores salen sin firmar. signExecutable en false omite Authenticode
+# y deja que resedit escriba el ícono y los metadatos del .exe.
+# Actualizaciones: sin publish. Los instaladores los sube a GitHub Releases el
+# job «release» de .github/workflows/ci.yml (tag v*), no electron-builder.
+#
+# Nombres de archivo sin versión: la landing (site/) enlaza a
+# github.com/EzeVillo/villotty/releases/latest/download/<archivo>, que sólo
+# sirve si el nombre no cambia entre versiones. La versión está en el release.
+
+appId: com.villotty.app
+productName: Villotty
+executableName: Villotty
+npmRebuild: false
+
+directories:
+  output: release
+  buildResources: build
+
+# El collector de electron-builder agrega las dependencias de producción
+# aparte. Acá sólo entra el build de electron-vite y el package.json.
+# Los patrones que empiezan con ! también filtran dentro de node_modules.
+files:
+  - out/**/*
+  - package.json
+  - "!**/node_modules/node-pty/src/**"
+  - "!**/node_modules/node-pty/deps/**"
+  - "!**/node_modules/node-pty/third_party/**"
+  - "!**/*.{map,ts,md}"
+
+asar: true
+# node-pty 1.1 carga prebuilds/<plataforma>-<arch>/*.node (N-API, un binario
+# por plataforma, no por ABI). Electron 45 (NODE_MODULE_VERSION 150) usa
+# prebuilds/win32-x64/conpty.node. El .node, winpty-agent.exe y el worker
+# de conout no pueden quedar dentro del asar. electron-builder ya desempaqueta
+# el módulo si ve un .node; se declara igual para que no dependa del heurístico.
+asarUnpack:
+  - node_modules/node-pty/**
+
+# El comando `villotty` (build/bin) va en resources/bin. Abre la app en la
+# carpeta pedida o, sin argumentos, en la de la consola. En Windows lo pone en
+# el PATH el instalador (build/installer.nsh), en Linux el .deb
+# (build/linux/after-install.tpl) y en Mac el menú de la app.
+
+win:
+  icon: build/icon.png
+  artifactName: ${productName}-win-${arch}.${ext}
+  signExecutable: false
+  requestedExecutionLevel: asInvoker
+  extraResources:
+    - from: build/bin
+      to: bin
+      filter:
+        - villotty
+        - villotty.cmd
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+
+nsis:
+  artifactName: ${productName}-Setup-${arch}.${ext}
+  oneClick: false
+  perMachine: false
+  selectPerMachineByDefault: false
+  # Sin UAC: «para todos los usuarios» queda deshabilitado si el proceso no es admin.
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Villotty
+  uninstallDisplayName: Villotty
+  packElevateHelper: false
+
+# Los prebuilds darwin de node-pty son N-API (darwin-x64 y darwin-arm64); no
+# hace falta recompilar si el binario carga. Se prueba en la CI (macos-latest,
+# arm64), sin firma ni notarización.
+mac:
+  icon: build/icon.png
+  category: public.app-category.developer-tools
+  extraResources:
+    - from: build/bin
+      to: bin
+      filter:
+        - villotty
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+
+dmg:
+  artifactName: ${productName}-mac-${arch}.${ext}
+
+# node-pty 1.1 no publica prebuilds de Linux: npm install tiene
+# que compilar el módulo en esa máquina. El binario de N-API sirve para
+# Electron sin npmRebuild (probado en Docker).
+linux:
+  # En Linux los comandos van en minúscula: el binario es `villotty`, como el
+  # paquete. En Windows y Mac queda Villotty.exe / Villotty.app (lo que se ve).
+  executableName: villotty
+  icon: build/icon.png
+  category: Development
+  extraResources:
+    - from: build/bin
+      to: bin
+      filter:
+        - villotty
+  # El .deb toma el mantenedor de «author» y la página de «homepage» en package.json.
+  target:
+    - AppImage
+    - deb
+
+appImage:
+  artifactName: ${productName}-linux-${arch}.${ext}
+
+deb:
+  artifactName: ${name}_${arch}.${ext}
+  # Las de electron-builder, con /usr/bin/villotty apuntando al comando.
+  afterInstall: build/linux/after-install.tpl
+  afterRemove: build/linux/after-remove.tpl

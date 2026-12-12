@@ -1,0 +1,50 @@
+name: Bug report / Reportar un error
+description: Something in Villotty doesn't work as it should. / Algo de Villotty no anda como debería.
+title: "[bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. You can write in English or Spanish.
+        Gracias por tomarte el tiempo. Podés escribir en español o en inglés.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened / Qué pasó
+      description: What went wrong? What did you see? / ¿Qué salió mal? ¿Qué viste?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Cómo reproducirlo
+      description: The program you were using inside Villotty helps a lot (vim, Claude Code, git…). / Ayuda mucho saber qué programa usabas adentro (vim, Claude Code, git…).
+      placeholder: |
+        1. …
+        2. …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / Qué esperabas
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / Entorno
+      placeholder: |
+        - Villotty version / versión:
+        - OS / Sistema (Windows 11, macOS 15, Ubuntu 24.04…):
+        - Shell / Consola (PowerShell, bash, zsh…):
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context / Algo más
+      description: Screenshots help. / Las capturas ayudan.
+    validations:
+      required: false

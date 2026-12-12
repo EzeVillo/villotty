@@ -1,0 +1,29 @@
+{
+  "name": "ps-menu",
+  "program": "powershell",
+  "cols": 100,
+  "rows": 30,
+  "note": "MenuComplete de PSReadLine 2.0 sobre Get-C. Esta versión no tiene predicciones (ListView/InlineView).",
+  "steps": [
+    {
+      "label": "inicio",
+      "send": "",
+      "output": "\u001b[?9001h\u001b[?1004h\u001b[?25l\u001b[2J\u001b[m\u001b[HPS C:\\Users\\usuario_villo\\AppData\\Local\\Temp>\u001b[1C\u001b]0;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\u0007\u001b[?25h"
+    },
+    {
+      "label": "menu-handler",
+      "send": "Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete\r",
+      "output": "\u001b[?25l\u001b[93mSet-PSReadLineKeyHandler \u001b[90m-Key \u001b[37mTab \u001b[90m-Function \u001b[37mMenuComp\u001b[m\u001b[93m\u001b[1;47HSet-PSReadLineKeyHandler \u001b[90m-Key \u001b[37mTab \u001b[90m-Function \u001b[37mMenuComplete\r\n\u001b[?25h\u001b[mPS C:\\Users\\usuario_villo\\AppData\\Local\\Temp> "
+    },
+    {
+      "label": "tipo",
+      "send": "Get-C",
+      "output": "\u001b[?25l\u001b[93mG\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\bGe\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[3;47HGet\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[3;47HGet-\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[3;47HGet-C\u001b[?25h"
+    },
+    {
+      "label": "tab",
+      "send": "\t",
+      "output": "\u001b[m\u001b[?25l\u001b[93m\u001b[3;47HGet-C\u001b[30m\u001b[47mertificate\r\nGet-Certificate\u001b[24X\u001b[m\u001b[24CGet-ClusteredScheduledTask\u001b[K\r\nGet-CertificateAutoEnrollmentPolicy    Get-CmsMessage\u001b[K\r\nGet-CertificateEnrollmentPolicyServer  Get-Command\u001b[K\r\nGet-CertificateNotificationTask        Get-ComputerInfo\u001b[K\r\nGet-ChildItem                          Get-ComputerRestorePoint\u001b[K\r\nGet-CimAssociatedInstance              Get-Content\u001b[K\r\nGet-CimClass                           Get-ControlPanelItem\u001b[K\r\nGet-CimInstance                        Get-Counter\u001b[K\r\nGet-CimSession                         Get-Credential\u001b[K\r\nGet-Clipboard                          Get-Culture\u001b[K\u001b[3;52H\u001b[?25h"
+    }
+  ]
+}

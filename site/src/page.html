@@ -1,0 +1,259 @@
+<!doctype html>
+<!--
+  Plantilla de la landing. scripts/site/build.mjs la llena con site/src/copy.mjs.
+  Marcadores entre llaves dobles: «t:» es un texto que se escapa, «h:» va tal
+  cual (claves que terminan en Html) y «v:» es un valor que arma el build
+  (URLs, la copia de ejemplo, el JSON de la demo).
+-->
+<html lang="{{v:lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{t:meta.title}}</title>
+  <meta name="description" content="{{t:meta.description}}">
+  <link rel="canonical" href="{{v:url}}">
+  <link rel="alternate" hreflang="en" href="{{v:urlEn}}">
+  <link rel="alternate" hreflang="es" href="{{v:urlEs}}">
+  <link rel="alternate" hreflang="x-default" href="{{v:urlEn}}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Villotty">
+  <meta property="og:url" content="{{v:url}}">
+  <meta property="og:locale" content="{{v:ogLocale}}">
+  <meta property="og:title" content="{{t:meta.ogTitle}}">
+  <meta property="og:description" content="{{t:meta.ogDescription}}">
+  <meta property="og:image" content="{{v:ogImage}}">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
+  <meta property="og:image:alt" content="{{t:meta.ogAlt}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{t:meta.ogTitle}}">
+  <meta name="twitter:description" content="{{t:meta.ogDescription}}">
+  <meta name="twitter:image" content="{{v:ogImage}}">
+  <meta name="twitter:image:alt" content="{{t:meta.ogAlt}}">
+
+  <meta name="theme-color" content="#eef1f6">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">{{v:jsonLd}}</script>
+  <!-- Umami: el mismo sitio que Git Review; cada proyecto con su etiqueta. Sin cookies.
+       data-domains deja afuera localhost y las vistas previas. -->
+  <script defer src="https://cloud.umami.is/script.js"
+          data-website-id="3a2b42f0-b1a7-4a50-be31-208570e49c88"
+          data-domains="villotty.ezevillo.com" data-tag="villotty"></script>
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">{{t:skip}}</a>
+
+  <header class="top">
+    <a class="brand" href="{{v:home}}">
+      <img src="/icon.svg" alt="" width="30" height="30">
+      <span>Villotty</span>
+    </a>
+    <nav class="nav" aria-label="{{t:nav.label}}">
+      <a href="#download">{{t:nav.download}}</a>
+      <a href="https://github.com/EzeVillo/villotty">GitHub</a>
+      <a href="{{v:otherHome}}" hreflang="{{v:otherLang}}" lang="{{v:otherLang}}">{{t:nav.language}}</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title">{{h:hero.titleHtml}}</h1>
+        <p class="lead">{{h:hero.leadHtml}}</p>
+        <div class="cta">
+          <a class="button" id="cta" href="#download"
+             data-windows="{{t:hero.ctaWindows}}" data-mac="{{t:hero.ctaMac}}" data-linux="{{t:hero.ctaLinux}}"
+             data-windows-href="{{v:dlWindows}}" data-umami-event="cta_click">{{t:hero.cta}}</a>
+          <p class="cta-note">{{t:hero.note}}</p>
+        </div>
+      </div>
+
+      <figure class="demo" aria-label="{{t:demo.label}}">
+        <div class="window">
+          <div class="window-tabs" aria-hidden="true">
+            <span class="window-tab">bash</span>
+            <span class="window-plus">+</span>
+          </div>
+          <div class="screen" id="demo-screen" role="log" aria-live="polite" aria-label="{{t:demo.screenLabel}}">
+            <noscript><p class="screen-noscript">{{t:demo.noscript}}</p></noscript>
+          </div>
+          <div class="composer">
+            <label class="sr-only" for="demo-box">{{t:demo.boxLabel}}</label>
+            <div class="field">
+              <div class="hilite" id="demo-hilite" aria-hidden="true"></div>
+              <textarea id="demo-box" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off"
+                        placeholder="{{t:demo.placeholder}}"></textarea>
+            </div>
+            <div class="toolbar" aria-hidden="true">
+              <span class="toolbar-shell">bash</span>
+              <span class="toolbar-direct">{{t:demo.direct}} <kbd>Ctrl+Shift+D</kbd></span>
+            </div>
+          </div>
+        </div>
+        <figcaption>{{h:demo.captionHtml}}</figcaption>
+      </figure>
+      <script type="application/json" id="demo-copy">{{v:demoJson}}</script>
+    </section>
+
+    <section class="compare" aria-labelledby="compare-title">
+      <div class="section-head">
+        <h2 id="compare-title">{{t:compare.title}}</h2>
+        <p>{{t:compare.intro}}</p>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{t:compare.colTask}}</th>
+            <th scope="col">{{t:compare.colTerminal}}</th>
+            <th scope="col" class="is-villotty">{{t:compare.colVillotty}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{{t:compare.r1.task}}</th>
+            <td data-label="{{t:compare.colTerminal}}">{{t:compare.r1.terminal}}</td>
+            <td data-label="{{t:compare.colVillotty}}" class="is-villotty">{{t:compare.r1.villotty}}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{t:compare.r2.task}}</th>
+            <td data-label="{{t:compare.colTerminal}}">{{t:compare.r2.terminal}}</td>
+            <td data-label="{{t:compare.colVillotty}}" class="is-villotty">{{t:compare.r2.villotty}}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{t:compare.r3.task}}</th>
+            <td data-label="{{t:compare.colTerminal}}">{{h:compare.r3.terminalHtml}}</td>
+            <td data-label="{{t:compare.colVillotty}}" class="is-villotty">{{h:compare.r3.villottyHtml}}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{t:compare.r4.task}}</th>
+            <td data-label="{{t:compare.colTerminal}}">{{h:compare.r4.terminalHtml}}</td>
+            <td data-label="{{t:compare.colVillotty}}" class="is-villotty">{{h:compare.r4.villottyHtml}}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{t:compare.r5.task}}</th>
+            <td data-label="{{t:compare.colTerminal}}">{{h:compare.r5.terminalHtml}}</td>
+            <td data-label="{{t:compare.colVillotty}}" class="is-villotty">{{h:compare.r5.villottyHtml}}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{t:compare.r6.task}}</th>
+            <td data-label="{{t:compare.colTerminal}}">{{t:compare.r6.terminal}}</td>
+            <td data-label="{{t:compare.colVillotty}}" class="is-villotty">{{h:compare.r6.villottyHtml}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="feature" aria-labelledby="menu-title">
+      <div class="feature-text">
+        <h2 id="menu-title">{{t:menu.title}}</h2>
+        <p>{{t:menu.body}}</p>
+      </div>
+      <figure class="shot">
+        <img src="/img/{{v:lang}}/menu.webp" width="2080" height="1280" loading="lazy" decoding="async" alt="{{t:menu.alt}}">
+        <figcaption>{{t:menu.caption}}</figcaption>
+      </figure>
+    </section>
+
+    <section class="feature feature-flip" aria-labelledby="direct-title">
+      <div class="feature-text">
+        <h2 id="direct-title">{{t:direct.title}}</h2>
+        <p>{{h:direct.bodyHtml}}</p>
+      </div>
+      <figure class="shot">
+        <img src="/img/{{v:lang}}/direct.webp" width="2080" height="1280" loading="lazy" decoding="async" alt="{{t:direct.alt}}">
+        <figcaption>{{t:direct.caption}}</figcaption>
+      </figure>
+    </section>
+
+    <section class="feature copy" aria-labelledby="copy-title">
+      <div class="feature-text">
+        <h2 id="copy-title">{{t:copy.title}}</h2>
+        <p>{{h:copy.bodyHtml}}</p>
+      </div>
+      <div class="copy-pair">
+        <figure class="copy-seen">
+          <figcaption>{{t:copy.seen}}</figcaption>
+          <pre>{{v:copyLiteral}}</pre>
+        </figure>
+        <figure class="copy-pasted">
+          <figcaption>{{t:copy.pasted}}</figcaption>
+          <pre>{{v:copyClean}}</pre>
+        </figure>
+      </div>
+    </section>
+
+    <section class="shells" aria-labelledby="shells-title">
+      <div class="section-head">
+        <h2 id="shells-title">{{t:shells.title}}</h2>
+        <p>{{t:shells.body}}</p>
+      </div>
+      <ul class="shell-list" aria-label="{{t:shells.listLabel}}">
+        <li>Windows PowerShell</li>
+        <li>PowerShell 7</li>
+        <li>CMD</li>
+        <li>Git Bash</li>
+        <li>WSL</li>
+        <li>bash</li>
+        <li>zsh</li>
+        <li>fish</li>
+        <li class="shell-custom">{{t:shells.custom}}</li>
+      </ul>
+      <ul class="facts" aria-label="{{t:shells.factsLabel}}">
+        <li>{{t:shells.fact1}}</li>
+        <li>{{t:shells.factFolder}}</li>
+        <li>{{t:shells.fact2}}</li>
+        <li>{{t:shells.fact3}}</li>
+      </ul>
+    </section>
+
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="section-head">
+        <h2 id="download-title">{{t:download.title}}</h2>
+        <p>{{t:download.intro}}</p>
+      </div>
+      <div class="platforms">
+        <article class="platform" data-os="windows" aria-labelledby="dl-windows">
+          <h3 id="dl-windows">{{t:download.windows}} <span class="yours">{{t:download.yours}}</span></h3>
+          <a class="button" href="{{v:dlWindows}}" data-umami-event="download_click" data-umami-event-os="windows" data-umami-event-format="exe">{{t:download.windowsMain}} <small>.exe</small></a>
+          <a class="alt" href="{{v:dlWindowsZip}}" data-umami-event="download_click" data-umami-event-os="windows" data-umami-event-format="zip">{{t:download.windowsAlt}}</a>
+          <p class="note">{{h:download.windowsNoteHtml}}</p>
+        </article>
+        <article class="platform" data-os="mac" aria-labelledby="dl-mac">
+          <h3 id="dl-mac">{{t:download.mac}} <span class="yours">{{t:download.yours}}</span></h3>
+          <a class="button" href="{{v:dlMacArm}}" data-umami-event="download_click" data-umami-event-os="mac" data-umami-event-format="dmg-arm64">{{t:download.macMain}} <small>.dmg</small></a>
+          <a class="alt" href="{{v:dlMacIntel}}" data-umami-event="download_click" data-umami-event-os="mac" data-umami-event-format="dmg-x64">{{t:download.macAlt}} <small>.dmg</small></a>
+          <p class="note">{{h:download.macNoteHtml}}</p>
+        </article>
+        <article class="platform" data-os="linux" aria-labelledby="dl-linux">
+          <h3 id="dl-linux">{{t:download.linux}} <span class="yours">{{t:download.yours}}</span></h3>
+          <a class="button" href="{{v:dlAppImage}}" data-umami-event="download_click" data-umami-event-os="linux" data-umami-event-format="appimage">{{t:download.linuxMain}}</a>
+          <a class="alt" href="{{v:dlDeb}}" data-umami-event="download_click" data-umami-event-os="linux" data-umami-event-format="deb">{{t:download.linuxAlt}}</a>
+          <p class="note">{{h:download.linuxNoteHtml}}</p>
+        </article>
+      </div>
+      <p class="download-all">{{h:download.allHtml}}</p>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">{{t:faq.title}}</h2>
+      <details><summary>{{t:faq.q1}}</summary><p>{{h:faq.a1Html}}</p></details>
+      <details><summary>{{t:faq.q2}}</summary><p>{{t:faq.a2}}</p></details>
+      <details><summary>{{t:faq.q3}}</summary><p>{{t:faq.a3}}</p></details>
+      <details><summary>{{t:faq.q4}}</summary><p>{{t:faq.a4}}</p></details>
+      <details><summary>{{t:faq.q5}}</summary><p>{{t:faq.a5}}</p></details>
+      <details><summary>{{t:faq.q6}}</summary><p>{{t:faq.a6}}</p></details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><img src="/icon.svg" alt="" width="20" height="20"> Villotty. {{h:footer.madeHtml}}</p>
+    <p>{{t:footer.license}} {{t:footer.privacy}}</p>
+    <p><a href="https://github.com/EzeVillo/villotty" data-umami-event="github_click">{{t:footer.code}}</a> · <a href="https://github.com/sponsors/EzeVillo" data-umami-event="sponsor_click" data-umami-event-place="footer">{{t:footer.sponsor}}</a> · <a href="{{v:otherHome}}" hreflang="{{v:otherLang}}" lang="{{v:otherLang}}">{{t:nav.language}}</a></p>
+  </footer>
+</body>
+</html>

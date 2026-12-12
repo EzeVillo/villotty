@@ -1,0 +1,34 @@
+{
+  "name": "fish-tab-filas",
+  "program": "fish",
+  "cols": 80,
+  "rows": 24,
+  "note": "Grabada por scripts/measure/suggestions.ts (caso fish-tab-filas).",
+  "steps": [
+    {
+      "label": "inicio",
+      "send": "",
+      "output": "Welcome to fish, the friendly interactive shell\r\nType \u001b[32mhelp\u001b(B\u001b[m for instructions on how to use fish\r\n\u001b[?2004h\u001b]0;/t/v/fish-many\u0007\u001b[30m\u001b(B\u001b[m\r\u001b[92mnode\u001b(B\u001b[m@\u001b(B\u001b[ma37582e19e12\u001b(B\u001b[m \u001b[32m/t/v/fish-many\u001b(B\u001b[m\u001b(B\u001b[m> \u001b[K\r\u001b[34C"
+    },
+    {
+      "label": "escribe ls villotty-",
+      "send": "ls villotty-",
+      "output": "l\r\u001b[35C\b\u001b[91ml\r\u001b[35C\u001b[30m\u001b(B\u001b[m\u001b[38;2;85;85;85ma \r\u001b[35C\u001b[30m\u001b(B\u001b[m\u001b[91ms\u001b[30m\u001b(B\u001b[m\u001b[K\r\u001b[36C\b\b\u001b[34mls\r\u001b[36C\u001b[30m\u001b(B\u001b[m\u001b[38;2;85;85;85m \r\u001b[36C\u001b[30m\u001b(B\u001b[m\u001b[34m \r\u001b[37C\u001b[30m\u001b(B\u001b[m\b \r\u001b[37Cv\r\u001b[38C\b\u001b[36m\u001b[4mv\r\u001b[38C\u001b[30m\u001b(B\u001b[m\u001b[38;2;85;85;85millotty-01.txt \r\u001b[38C\u001b[30m\u001b(B\u001b[m\u001b[36m\u001b[4mi\u001b[38;2;85;85;85m\u001b[24mllotty-01.txt \r\u001b[39C\u001b[30m\u001b(B\u001b[m\u001b[36m\u001b[4ml\u001b[38;2;85;85;85m\u001b[24mlotty-01.txt \r\u001b[40C\u001b[30m\u001b(B\u001b[m\u001b[36m\u001b[4ml\u001b[38;2;85;85;85m\u001b[24motty-01.txt \r\u001b[41C\u001b[30m\u001b(B\u001b[m\u001b[36m\u001b[4mo\u001b[38;2;85;85;85m\u001b[24mtty-01.txt \r\u001b[42C\u001b[30m\u001b(B\u001b[m\u001b[36m\u001b[4mt\u001b[38;2;85;85;85m\u001b[24mty-01.txt \r\u001b[43C\u001b[30m\u001b(B\u001b[m\u001b[36m\u001b[4mt\u001b[38;2;85;85;85m\u001b[24my-01.txt \r\u001b[44C\u001b[30m\u001b(B\u001b[m\u001b[36m\u001b[4my\u001b[38;2;85;85;85m\u001b[24m-01.txt \r\u001b[45C\u001b[30m\u001b(B\u001b[m\u001b[36m\u001b[4m-\u001b[38;2;85;85;85m\u001b[24m01.txt \r\u001b[46C\u001b[30m\u001b(B\u001b[m"
+    },
+    {
+      "label": "tecla tab",
+      "send": "\t",
+      "output": "\r\n\u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m01.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m05.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m09.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m13.txt\r\n\u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m02.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m06.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m10.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m14.txt\r\n\u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m03.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m07.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m11.txt  \r\n\u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m04.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m08.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m12.txt  \u001b[A\u001b[A\u001b[A\u001b[A\r\u001b[46C"
+    },
+    {
+      "label": "tecla tab",
+      "send": "\t",
+      "output": "\u001b[12Dls villotty-01.txt \r\n\u001b[1m\u001b[4m\u001b[7mvillotty-\u001b(B\u001b[m\u001b[7m01.txt\u001b(B\u001b[m  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m05.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m09.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m13.txt\u001b[A\r\u001b[53C\u001b[19D\u001b[34mls\u001b[30m\u001b(B\u001b[m \u001b[36m\u001b[4mvillotty-01.txt\u001b[30m\u001b(B\u001b[m \r\u001b[53C"
+    },
+    {
+      "label": "tecla right",
+      "send": "\u001b[C",
+      "output": "\u001b[19Dls villotty-05.txt \r\n\u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m01.txt  \u001b[1m\u001b[4m\u001b[7mvillotty-\u001b(B\u001b[m\u001b[7m05.txt\u001b(B\u001b[m  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m09.txt  \u001b[1m\u001b[4mvillotty-\u001b(B\u001b[m13.txt\u001b[A\r\u001b[53C\u001b[19D\u001b[34mls\u001b[30m\u001b(B\u001b[m \u001b[36m\u001b[4mvillotty-05.txt\u001b[30m\u001b(B\u001b[m \r\u001b[53C"
+    }
+  ]
+}

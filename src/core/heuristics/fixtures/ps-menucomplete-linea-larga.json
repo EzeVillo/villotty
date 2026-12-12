@@ -1,0 +1,49 @@
+{
+  "name": "ps-menucomplete-linea-larga",
+  "program": "Windows PowerShell (PSReadLine MenuComplete)",
+  "cols": 90,
+  "rows": 30,
+  "note": "Grabada por scripts/measure/suggestions.ts (caso ps-menucomplete-linea-larga).",
+  "steps": [
+    {
+      "label": "inicio",
+      "send": "",
+      "output": "\u001b[?9001h\u001b[?1004h\u001b[?25l\u001b[2J\u001b[m\u001b[H\u001b]0;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\u0007\u001b[?25h\u001b]133;D;0\u0007\u001b]133;A\u0007PS C:\\Users\\usuario_villo\\AppData\\Local\\Temp\\villotty-measure\\ps> \u001b]133;B\u0007"
+    },
+    {
+      "label": "manda",
+      "send": "Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete\r",
+      "output": "\u001b[?25l\u001b[93mSet-PSReadLineKeyHandler\u001b[m \u001b[90m-Key \u001b[37mTab \u001b[90m-Function \u001b[37mMenuComplete\r\n\u001b[?25h\u001b[m\u001b]133;C\u0007\u001b]133;D;0\u0007\u001b]133;A\u0007PS C:\\Users\\usuario_villo\\AppData\\Local\\Temp\\villotty-measure\\ps> \u001b]133;B\u0007"
+    },
+    {
+      "label": "manda",
+      "send": "Clear-Host\r",
+      "output": "\u001b[?25l\u001b[93mClear-Host\r\n\u001b[?25h\u001b]133;C\u0007\u001b[?25l\u001b[m\u001b[H\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\u001b[H\u001b[?25h\u001b[?25l\u001b[3J\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\r\n\u001b[K\u001b[H\u001b[?25h\u001b]133;D;0\u0007\u001b]133;A\u0007PS C:\\Users\\usuario_villo\\AppData\\Local\\Temp\\villotty-measure\\ps> \u001b]133;B\u0007"
+    },
+    {
+      "label": "escribe Get-C",
+      "send": "Get-C",
+      "output": "\u001b[?25l\u001b[93mG\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\bGe\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[1;67HGet\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[1;67HGet-\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[1;67HGet-C\u001b[?25h"
+    },
+    {
+      "label": "tecla tab",
+      "send": "\t",
+      "output": "\u001b[m\u001b[?25l\u001b[93m\u001b[1;67HGet-C\u001b[30m\u001b[47mertificate\r\nGet-Certificate\u001b[24X\u001b[m\u001b[24CGet-ClusteredScheduledTask\u001b[K\r\nGet-CertificateAutoEnrollmentPolicy    Get-CmsMessage\u001b[K\r\nGet-CertificateEnrollmentPolicyServer  Get-Command\u001b[K\r\nGet-CertificateNotificationTask        Get-ComputerInfo\u001b[K\r\nGet-ChildItem                          Get-ComputerRestorePoint\u001b[K\r\nGet-CimAssociatedInstance              Get-Content\u001b[K\r\nGet-CimClass                           Get-ControlPanelItem\u001b[K\r\nGet-CimInstance                        Get-Counter\u001b[K\r\nGet-CimSession                         Get-Credential\u001b[K\r\nGet-Clipboard                          Get-Culture\u001b[K\u001b[1;72H\u001b[?25h"
+    },
+    {
+      "label": "tecla down",
+      "send": "\u001b[B",
+      "output": "\u001b[?25l\u001b[93m\u001b[1;67HGet-C\u001b[30m\u001b[47mertificateAutoEnrollmentPolicy\u001b[m                                                                               Get-Certificate                        Get-ClusteredScheduledTask\u001b[K\u001b[30m\u001b[47m\r\nGet-CertificateAutoEnrollmentPolicy    \u001b[mGet-CmsMessage\u001b[K\r\nGet-CertificateEnrollmentPolicyServer  Get-Command\u001b[K\r\nGet-CertificateNotificationTask        Get-ComputerInfo\u001b[K\r\nGet-ChildItem                          Get-ComputerRestorePoint\u001b[K\r\nGet-CimAssociatedInstance              Get-Content\u001b[K\r\nGet-CimClass                           Get-ControlPanelItem\u001b[K\r\nGet-CimInstance                        Get-Counter\u001b[K\r\nGet-CimSession                         Get-Credential\u001b[K\r\nGet-Clipboard                          Get-Culture\u001b[K\u001b[1;72H\u001b[?25h"
+    },
+    {
+      "label": "tecla down",
+      "send": "",
+      "output": ""
+    },
+    {
+      "label": "tecla escape",
+      "send": "",
+      "output": ""
+    }
+  ]
+}

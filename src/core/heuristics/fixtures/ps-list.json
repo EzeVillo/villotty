@@ -1,0 +1,29 @@
+{
+  "name": "ps-list",
+  "program": "powershell",
+  "cols": 80,
+  "rows": 24,
+  "note": "Predicción ListView. Si PSReadLine es viejo, el paso listview muestra el error y no hay menú.",
+  "steps": [
+    {
+      "label": "inicio",
+      "send": "",
+      "output": "\u001b[?9001h\u001b[?1004h\u001b[?25l\u001b[2J\u001b[m\u001b[HPS C:\\Users\\usuario_villo\\AppData\\Local\\Temp>\u001b[1C\u001b]0;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\u0007\u001b[?25h"
+    },
+    {
+      "label": "historial",
+      "send": "Get-ChildItem | Out-Null\r",
+      "output": "\u001b[?25l\u001b[93mG\u001b[?25h\u001b[?25l\u001b[m\u001b[1;45H> \u001b[93mGet-ChildItem \u001b[37m| \u001b[93mOut-Null\r\n\u001b[?25h"
+    },
+    {
+      "label": "listview",
+      "send": "Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView\r",
+      "output": "\u001b[mPS C:\\Users\\usuario_villo\\AppData\\Local\\Temp> \u001b[93mSet-PSReadLineOption \u001b[90m-PredictionSource \u001b[37mHistory \u001b[90m-PredictionViewStyle \u001b[37mListV\u001b[?25l\u001b[m\u001b[93m\u001b[2;47HSet-PSReadLineOption \u001b[90m-PredictionSource \u001b[37mHistory \u001b[90m-PredictionViewStyle \u001b[37mListView\r\n\u001b[?25h\u001b[m\u001b[38;5;9mSet-PSReadLineOption : No se encuentra ningún parámetro que coincida con el \u001b[m\u001b[38;5;9m\r\nnombre del parámetro 'PredictionSource'.\r\nEn línea: 1 Carácter: 22\r\n+ Set-PSReadLineOption -PredictionSource History -PredictionViewStyle L ...\r\n+                      ~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidArgument: (:) [Set-PSReadLineOption], Par \r\n   ameterBindingException\r\n    + FullyQualifiedErrorId : NamedParameterNotFound,Microsoft.PowerShell.SetP \r\n   SReadLineOption\r\n \u001b[m\r\nPS C:\\Users\\usuario_villo\\AppData\\Local\\Temp> "
+    },
+    {
+      "label": "tipo",
+      "send": "Get-Ch",
+      "output": "\u001b[?25l\u001b[93mG\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\bGe\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[14;47HGet\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[14;47HGet-\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[14;47HGet-C\u001b[?25h\u001b[m\u001b[?25l\u001b[93m\u001b[14;47HGet-Ch\u001b[?25h"
+    }
+  ]
+}

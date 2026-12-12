@@ -1,0 +1,42 @@
+#!/bin/sh
+# El comando `villotty` para Linux, Mac y Git Bash en Windows (en CMD y
+# PowerShell va villotty.cmd). Abre Villotty con una consola en la carpeta
+# pedida y, sin argumentos, en la carpeta actual. Si la app ya está abierta,
+# suma una pestaña en esa carpeta (una sola instancia, src/main/index.ts).
+#
+# Viaja en resources/bin de la app. Lo ponen en el PATH el instalador de
+# Windows, el .deb (/usr/bin/villotty) y, en Mac, el menú de la app
+# (/usr/local/bin/villotty). No espera a que la app se cierre: la consola
+# queda libre.
+
+# Sigue los enlaces (el de /usr/bin o /usr/local/bin) hasta este archivo.
+# Sin readlink -f: el de Mac viejo no lo tiene.
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in
+    /*) self=$link ;;
+    *) self=$(dirname "$self")/$link ;;
+  esac
+done
+resources=$(cd "$(dirname "$self")/.." && pwd -P)
+
+# El ejecutable, según cómo empaqueta electron-builder en cada sistema:
+# /opt/Villotty/villotty, Villotty.app/Contents/MacOS/Villotty o Villotty.exe.
+# La ruta va sin «..»: macOS reconoce la app por la ruta del ejecutable.
+top=$(cd "$resources/.." && pwd -P)
+app=
+for candidate in "$top/villotty" "$top/MacOS/Villotty" "$top/Villotty.exe"; do
+  if [ -f "$candidate" ]; then
+    app=$candidate
+    break
+  fi
+done
+if [ -z "$app" ]; then
+  echo "villotty: no encuentro la app junto a $resources" >&2
+  exit 1
+fi
+
+# La app resuelve las rutas relativas contra la carpeta de esta consola.
+[ $# -eq 0 ] && set -- .
+nohup "$app" "$@" </dev/null >/dev/null 2>&1 &
