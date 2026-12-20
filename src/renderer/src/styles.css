@@ -829,7 +829,8 @@ select:focus-visible,
   min-width: 0;
 }
 
-#settings-dialog .startup-row {
+#settings-dialog .startup-row,
+#settings-dialog .direct-shortcut-row {
   margin-bottom: 14px;
 }
 
@@ -845,7 +846,7 @@ select:focus-visible,
   font-size: 14px;
 }
 
-#shortcut-label {
+#settings-dialog .shortcut-keys {
   min-height: 1.8em;
   padding: 4px 8px;
   border: 1px solid var(--line);
