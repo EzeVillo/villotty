@@ -270,8 +270,9 @@ test('en el borrador, si el programa no acepta pegados, Enter no manda nada', li
   assert.equal(await inDirect(), false);
   assert.match(await screenText(page), /> \[ Choose the branch \]/, 'algo del borrador llegó al programa');
 
-  // Ctrl+C sí llega: cierra el programa, vacía el cuadro y termina el borrador.
-  await box.press('Control+C');
+  // Ctrl+C (Cmd+C en Mac) sí llega: cierra el programa, vacía el cuadro y
+  // termina el borrador.
+  await box.press('ControlOrMeta+C');
   await waitForBoxValue('', 'Ctrl+C no vació el cuadro');
   await waitUntil(villotty, async () => !(await inDraft()), 10_000, 'el borrador no terminó al cerrar el programa', async () => screenText(page));
   await runProbe('tras-sin-pegado');
