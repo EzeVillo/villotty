@@ -48,6 +48,11 @@ export interface LaunchOptions {
   readonly withoutFolderArgument?: boolean;
   /** Campos de settings.json además de los de siempre. */
   readonly settings?: Readonly<Record<string, unknown>>;
+  /**
+   * De dónde lee la app update.json (VILLOTTY_UPDATE_URL). Por defecto no
+   * busca actualizaciones: la app empaquetada iría a GitHub.
+   */
+  readonly updateUrl?: string;
 }
 
 function launchArgs(userData: string, folder: string | null): string[] {
@@ -66,12 +71,13 @@ function launchArgs(userData: string, folder: string | null): string[] {
  * hay equivalente: PSReadLine pide la carpeta AppData al sistema (no mira la
  * variable APPDATA), así que los comandos de la prueba quedan en su historial.
  */
-function shellHistoryEnv(userData: string): Record<string, string> {
+function shellHistoryEnv(userData: string, updateUrl = 'off'): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
     if (value !== undefined) env[key] = value;
   }
   env.HISTFILE = path.join(userData, 'shell-history');
+  env.VILLOTTY_UPDATE_URL = updateUrl;
   return env;
 }
 
@@ -88,7 +94,7 @@ export async function launchVillotty(options: LaunchOptions = {}): Promise<Villo
   const app = await electron.launch({
     args: launchArgs(userData, options.withoutFolderArgument ? null : folder),
     cwd: root,
-    env: shellHistoryEnv(userData),
+    env: shellHistoryEnv(userData, options.updateUrl),
     timeout: 60_000,
     ...(packaged ? { executablePath: packaged } : {}),
   });

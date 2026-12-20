@@ -4,6 +4,7 @@ import type { SavedTabs } from '../core/saved-tabs.ts';
 import type { Settings } from '../core/settings.ts';
 import type { ShellSpec } from '../core/shells.ts';
 import type { SupportLink } from '../core/support.ts';
+import type { UpdateCommand, UpdateState } from '../core/updates.ts';
 
 /** Lo que la ventana necesita al arrancar para sus pestañas. */
 export interface TabsAtStart {
@@ -60,6 +61,12 @@ export interface VillottyApi {
   onOpenTab(listener: (folder: string | null) => void): () => void;
   /** Abre en el navegador (o el correo) un enlace de la sección «Apoyo». */
   openSupport(link: SupportLink): void;
+  /** La versión nueva que hay, si hay. `null` si no se encontró ninguna (todavía). */
+  updateState(): Promise<UpdateState | null>;
+  /** Cada vez que cambia: se encontró una versión, avanza la descarga, quedó lista. */
+  onUpdateState(listener: (state: UpdateState | null) => void): () => void;
+  /** Reiniciar e instalar, abrir la página de descarga, reintentar o salir. */
+  updateCommand(command: UpdateCommand): void;
   onData(listener: (tabId: string, epoch: number, data: string) => void): () => void;
   onExit(listener: (tabId: string, epoch: number, exitCode: number) => void): () => void;
   readonly platform: string;

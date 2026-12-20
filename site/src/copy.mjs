@@ -100,7 +100,7 @@ export const copy = {
     'shells.fact1': 'Pestañas, cada una con su consola.',
     'shells.factFolder': 'En Windows, clic derecho en una carpeta y «Abrir con Villotty».',
     'shells.fact2': 'En español y en inglés.',
-    'shells.fact3': 'Sin IA en el medio y sin cuenta: Villotty no manda nada a internet.',
+    'shells.fact3': 'Sin IA en el medio y sin cuenta. A internet, Villotty sólo va a ver si hay una versión nueva.',
 
     'download.title': 'Descargá Villotty',
     'download.intro': 'Gratis. Elegí tu sistema.',
@@ -133,7 +133,8 @@ export const copy = {
     'faq.a2':
       'Villotty es la ventana; la consola de adentro es la de tu sistema. Tus comandos, tus alias y tus programas funcionan igual que siempre.',
     'faq.q3': '¿Usa inteligencia artificial o manda datos?',
-    'faq.a3': 'No. Lo que escribís va directo a tu consola, y Villotty no se conecta a internet.',
+    'faq.a3':
+      'No. Lo que escribís va directo a tu consola y no sale de tu computadora. Lo único que Villotty consulta en internet es si hay una versión nueva, en GitHub, sin mandar nada tuyo.',
     'faq.q4': '¿Funciona con Claude Code y otros programas de consola?',
     'faq.a4':
       'Está probado con Claude Code, incluidos los comandos con / y los archivos con @. Villotty no tiene nada armado para un programa en particular: lee lo que el programa muestra en pantalla.',
@@ -143,12 +144,15 @@ export const copy = {
     'faq.q6': '¿Por qué Windows o macOS avisan al instalarla?',
     'faq.a6':
       'Porque la app no tiene firma digital. Los pasos para abrirla igual están en cada sistema, arriba en «Descargá Villotty».',
+    'faq.q7': '¿Se actualiza sola?',
+    'faq.a7':
+      'Con el instalador de Windows y con el AppImage, sí: baja la versión nueva y te avisa para reiniciar; si lo dejás para más tarde, se instala cuando la cerrás. En Mac, con el .zip y con el .deb te avisa y te trae a esta página. Cuando una actualización es importante, la app pide instalarla antes de seguir.',
 
     'footer.madeHtml': 'Hecho por <a href="https://ezevillo.com/">EzeVillo</a>.',
     'footer.code': 'Código en GitHub',
     'footer.sponsor': 'Sponsor',
     'footer.license': 'Código abierto, licencia MIT.',
-    'footer.privacy': 'Esta página cuenta visitas con Umami, sin cookies; la app no manda nada.',
+    'footer.privacy': 'Esta página cuenta visitas con Umami, sin cookies. La app no mide nada: sólo busca versiones nuevas.',
 
 
     // La demo del principio. Es una imitación: sólo entiende estos comandos.
@@ -271,7 +275,7 @@ export const copy = {
     'shells.fact1': 'Tabs, each with its own shell.',
     'shells.factFolder': 'On Windows, right-click a folder and choose “Open with Villotty”.',
     'shells.fact2': 'In English and Spanish.',
-    'shells.fact3': 'No AI in between and no account: Villotty sends nothing to the internet.',
+    'shells.fact3': 'No AI in between and no account. Villotty only goes online to check for a new version.',
 
     'download.title': 'Download Villotty',
     'download.intro': 'Free. Pick your system.',
@@ -304,7 +308,8 @@ export const copy = {
     'faq.a2':
       'Villotty is the window; the shell inside is your system’s. Your commands, aliases and programs work the same as always.',
     'faq.q3': 'Does it use AI or send data?',
-    'faq.a3': 'No. What you type goes straight to your shell, and Villotty doesn’t connect to the internet.',
+    'faq.a3':
+      'No. What you type goes straight to your shell and never leaves your computer. The only thing Villotty checks online is whether there’s a new version, on GitHub, without sending anything of yours.',
     'faq.q4': 'Does it work with Claude Code and other terminal programs?',
     'faq.a4':
       'It’s tested with Claude Code, including / commands and @ files. Villotty has nothing built for any particular program: it reads what the program shows on screen.',
@@ -314,12 +319,15 @@ export const copy = {
     'faq.q6': 'Why do Windows or macOS warn me when I install it?',
     'faq.a6':
       'Because the app isn’t digitally signed. The steps to open it anyway are under each system, in “Download Villotty” above.',
+    'faq.q7': 'Does it update itself?',
+    'faq.a7':
+      'With the Windows installer and the AppImage, yes: it downloads the new version and asks you to restart; if you leave it for later, it installs when you close it. On a Mac, with the .zip and with the .deb, it tells you and brings you to this page. When an update is important, the app asks you to install it before going on.',
 
     'footer.madeHtml': 'Made by <a href="https://ezevillo.com/">EzeVillo</a>.',
     'footer.code': 'Source on GitHub',
     'footer.sponsor': 'Sponsor',
     'footer.license': 'Open source, MIT license.',
-    'footer.privacy': 'This page counts visits with Umami, without cookies; the app sends nothing.',
+    'footer.privacy': 'This page counts visits with Umami, without cookies. The app measures nothing: it only checks for new versions.',
 
 
     demo: {

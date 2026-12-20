@@ -46,7 +46,9 @@ Villotty no reemplaza tu consola: la muestra tal cual y te da un lugar cómodo p
 
 ## Preguntas frecuentes
 
-**¿Usa inteligencia artificial o manda datos?** No. Lo que escribís va directo a tu consola, y Villotty no se conecta a internet.
+**¿Usa inteligencia artificial o manda datos?** No. Lo que escribís va directo a tu consola y no sale de tu computadora. Lo único que Villotty consulta en internet es si hay una versión nueva, en GitHub, sin mandar nada tuyo.
+
+**¿Se actualiza sola?** Con el instalador de Windows y con el AppImage, sí: baja la versión nueva y te avisa para reiniciar; si lo dejás para más tarde, se instala cuando la cerrás. En Mac, con el .zip y con el .deb te avisa y abre la página de descarga. Cuando una actualización es importante, la app pide instalarla antes de seguir.
 
 **¿Funciona con Claude Code y otros programas de consola?** Sí. Villotty no tiene nada armado para un programa en particular: lee lo que el programa muestra en pantalla, así que sirve con cualquiera.
 

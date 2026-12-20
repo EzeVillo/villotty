@@ -220,12 +220,22 @@ A una consola sólo llega texto: de un archivo llega su **ruta**, como en Window
 - **Las imágenes pegadas se borran** al arrancar la app si tienen más de una semana. Sólo las que siguen ese nombre.
 - **La ventana no navega:** el proceso principal frena `will-navigate` y la apertura de ventanas. Sin eso, soltar un archivo donde nadie lo atiende hacía que Chromium lo abriera en lugar de la app.
 
+### 10. Actualizaciones
+
+- La app busca una versión nueva a los 5 segundos de abrir y después cada seis horas. Lee `update.json` del último release publicado (`github.com/EzeVillo/villotty/releases/latest/download/`; los borradores no cuentan): `{"version": "0.0.3", "minimumVersion": "0.0.2"}`. Es el único pedido de red de la app y no manda nada propio: ni identificador ni datos de uso.
+- **Opcional** (la versión de la app llega a `minimumVersion`): no interrumpe. Donde se instala sola, se baja sin avisar y recién ahí aparece una franja bajo las pestañas: «La versión X de Villotty está lista para instalarse», con **Reiniciar y actualizar** y **Más tarde**. «Más tarde» la oculta hasta la próxima vez que se abra la app, y la versión se instala sola al cerrar Villotty. Donde se instala a mano, la franja dice que hay una versión nueva, con **Descargar** (abre la landing) y **Más tarde**. Si la descarga falla, ofrece la landing.
+- **Obligatoria** (la versión de la app es más vieja que `minimumVersion`): un diálogo que tapa la ventana y no se cierra (Esc no hace nada, los atajos no corren, el cuadro no recibe teclas). Muestra el avance de la descarga y después **Reiniciar y actualizar**; si se instala a mano, **Descargar**. Siempre está **Salir**. Si la descarga falla: **Reintentar**, **Descargar** y **Salir**. Una `minimumVersion` más nueva que la versión publicada no obliga a nada, para no dejar a nadie esperando una versión que no existe.
+- **Sin conexión** la app se usa igual: la búsqueda falla en silencio (queda en el registro) y se reintenta en la vuelta siguiente; no demora el arranque. Una obligatoria sólo se puede detectar con conexión: si la conexión se corta mientras se baja, el diálogo ofrece **Reintentar**, **Descargar** y **Salir**, y al abrir la app de nuevo sin conexión no aparece (no se guarda en el disco). Lo prueba `e2e/updates.test.ts` con un puerto cerrado.
+- **Dónde se instala sola:** con el instalador de Windows (NSIS, se detecta por su desinstalador junto al .exe) y con el AppImage. La baja electron-updater (`latest.yml`, `latest-linux.yml`) entera, sin descarga diferencial: los instaladores tienen siempre el mismo nombre y el `.blockmap` anterior no se puede pedir. Reiniciar instala en silencio y vuelve a abrir la app; las consolas abiertas se cierran y las pestañas se guardan como al cerrar con la ×. **A mano:** Mac (sin firma, Squirrel.Mac no acepta la actualización), el `.zip` portable y el `.deb`.
+- **Obligar a actualizar:** antes del tag `vX.Y.Z`, poner `"villotty": {"minimumVersion": "X.Y.Z"}` en `package.json`; el job `release` de la CI escribe `update.json` con eso (`scripts/release/update-json.ts`). Para cambiarlo en un release ya publicado: `gh release upload vX.Y.Z update.json --clobber`.
+- La decisión y los textos están en `src/core/updates.ts`; la búsqueda y la descarga, en `src/main/updates.ts`; el aviso, en `src/renderer/src/updates.ts`. `VILLOTTY_UPDATE_URL` cambia de dónde se lee (para probar; `off` la apaga). Sin la variable, sólo busca la app empaquetada.
+
 ## Riesgos
 
 1. Espejo + relectura: desincronizar el cuadro y la línea del programa (texto previo en la línea, autocompletado, pares de paréntesis).
 2. Detección de sugerencias: medida con 40 menús reales y 35 pantallas sin menú (ver «Validación»). Lo que queda afuera son las listas sin opción elegida, la selección por color de letra y los programas que esconden el cursor en la pantalla normal.
 3. Copia limpia: a veces une líneas que iban separadas.
-4. Distribución: instaladores sin firmar (Windows y Mac avisan al abrirlos), actualizaciones automáticas, diferencias de ConPTY.
+4. Distribución: instaladores sin firmar (Windows y Mac avisan al abrirlos), actualizaciones que en Mac, el `.zip` y el `.deb` se instalan a mano (punto 10), diferencias de ConPTY.
 5. Al reabrir, cada pestaña arranca una consola nueva: no vuelve lo que había en pantalla ni lo que corría.
 
 ## Validación

@@ -47,7 +47,9 @@ Villotty doesn't replace your shell: it shows it as it is and gives you a comfor
 
 ## FAQ
 
-**Does it use AI or send data?** No. What you type goes straight to your shell, and Villotty doesn't connect to the internet.
+**Does it use AI or send data?** No. What you type goes straight to your shell and never leaves your computer. The only thing Villotty checks online is whether there's a new version, on GitHub, without sending anything of yours.
+
+**Does it update itself?** With the Windows installer and the AppImage, yes: it downloads the new version and asks you to restart; if you leave it for later, it installs when you close it. On a Mac, with the .zip and with the .deb, it tells you and opens the download page. When an update is important, the app asks you to install it before going on.
 
 **Does it work with Claude Code and other terminal programs?** Yes. Villotty has nothing built for any particular program: it reads what the program shows on screen, so it works with any of them.
 

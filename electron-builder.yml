@@ -1,8 +1,10 @@
 # Empaquetado de Villotty. La versión sale de package.json.
 # Los instaladores salen sin firmar. signExecutable en false omite Authenticode
 # y deja que resedit escriba el ícono y los metadatos del .exe.
-# Actualizaciones: sin publish. Los instaladores los sube a GitHub Releases el
-# job «release» de .github/workflows/ci.yml (tag v*), no electron-builder.
+# Los instaladores los sube a GitHub Releases el job «release» de
+# .github/workflows/ci.yml (tag v*), no electron-builder (--publish never).
+# `publish` sólo hace que escriba latest.yml / latest-linux.yml (los lee
+# electron-updater, src/main/updates.ts) y app-update.yml dentro de la app.
 #
 # Nombres de archivo sin versión: la landing (site/) enlaza a
 # github.com/EzeVillo/villotty/releases/latest/download/<archivo>, que sólo
@@ -29,6 +31,14 @@ files:
   - "!**/*.{map,ts,md}"
 
 asar: true
+
+# Actualizaciones: la app lee update.json y latest*.yml del último release
+# publicado (releases/latest/download/, que no ve los borradores). Se instalan
+# solas con el instalador de Windows y el AppImage; en Mac, el .zip y el .deb,
+# la app avisa y abre la landing.
+publish:
+  provider: generic
+  url: https://github.com/EzeVillo/villotty/releases/latest/download
 # node-pty 1.1 carga prebuilds/<plataforma>-<arch>/*.node (N-API, un binario
 # por plataforma, no por ABI). Electron 45 (NODE_MODULE_VERSION 150) usa
 # prebuilds/win32-x64/conpty.node. El .node, winpty-agent.exe y el worker

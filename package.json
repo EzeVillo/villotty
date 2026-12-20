@@ -12,6 +12,9 @@
   },
   "type": "module",
   "main": "out/main/index.js",
+  "villotty": {
+    "minimumVersion": "0.0.1"
+  },
   "scripts": {
     "postinstall": "node scripts/postinstall.mjs",
     "dev": "electron-vite dev",
@@ -24,6 +27,7 @@
     "dist:dir": "electron-vite build && electron-builder --dir --win",
     "dist:linux": "electron-vite build && electron-builder --linux",
     "dist:mac": "electron-vite build && electron-builder --mac",
+    "release:update-json": "node scripts/release/update-json.ts",
     "site:capture": "node scripts/site/capture-docker.mjs",
     "site:build": "node scripts/site/build.mjs",
     "site:check": "node scripts/site/check.mjs",
@@ -35,6 +39,7 @@
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
+    "electron-updater": "^6.8.11",
     "node-pty": "^1.1.0"
   },
   "devDependencies": {

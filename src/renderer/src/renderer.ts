@@ -33,6 +33,7 @@ import {
   type TabStrip,
 } from '../../core/tabs.ts';
 import { ConsoleTab, type TabHooks } from './tab.ts';
+import { paintUpdate, updateBlocks, wireUpdates } from './updates.ts';
 import '@xterm/xterm/css/xterm.css';
 import './styles.css';
 
@@ -162,6 +163,19 @@ if (!villotty) {
   wireSettings();
   wireKeys();
   wireFileDrop();
+  wireUpdates({
+    focus: () => {
+      const tab = activeTab();
+      if (tab) tab.focus();
+      else focusHome();
+    },
+    // La actualización obligatoria tapa todo: sin otro diálogo ni menú abierto debajo.
+    beforeModal: () => {
+      recording = null;
+      closeTabMenu();
+      if (settingsDialog.open) settingsDialog.close();
+    },
+  });
   void boot();
 }
 
@@ -368,6 +382,8 @@ function wireKeys(): void {
   }, true);
   window.addEventListener('keydown', (ev) => {
     if (releasesCtrlWGuard(ev)) ctrlWGuard = false;
+    // Con la actualización obligatoria en pantalla, las teclas son del diálogo.
+    if (updateBlocks()) return;
     if (recording) {
       onRecordKey(ev, recording);
       return;
@@ -1159,6 +1175,7 @@ function paintChrome(): void {
   }
   const renameInput = tablist.querySelector('.tab-rename');
   if (renameInput instanceof HTMLElement) renameInput.setAttribute('aria-label', t('tabs.rename'));
+  paintUpdate();
 }
 
 function optionText(select: HTMLSelectElement, value: string, key: MessageKey): void {

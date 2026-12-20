@@ -31,6 +31,7 @@ import { normalizeSavedTabs, type SavedTabs } from '../core/saved-tabs.ts';
 import { normalizeSettings, sameWindow, windowFits, type WindowPlacement } from '../core/settings.ts';
 import { customShellsToRestore, type ShellSpec } from '../core/shells.ts';
 import { supportUrl } from '../core/support.ts';
+import { isUpdateCommand } from '../core/updates.ts';
 import { channels } from '../shared/channels.ts';
 import { installCommand } from './command-line.ts';
 import { loadHistory, storeHistory } from './history-store.ts';
@@ -38,6 +39,7 @@ import { PtySession } from './session.ts';
 import { loadSettings, storeSettings } from './settings-store.ts';
 import { loadTabs, storeTabs } from './tabs-store.ts';
 import { customShell, detectShells, shellFileExists } from './shells.ts';
+import { runUpdateCommand, startUpdateChecks, updateState } from './updates.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -463,6 +465,14 @@ ipcMain.on(channels.openSupport, (_event, link: unknown) => {
   if (url) void shell.openExternal(url);
 });
 
+ipcMain.handle(channels.updateState, () => updateState());
+
+// Lo que se elige en el aviso de actualización. «Más tarde» no llega: lo
+// resuelve la ventana.
+ipcMain.on(channels.updateCommand, (_event, command: unknown) => {
+  if (isUpdateCommand(command)) runUpdateCommand(command);
+});
+
 /** Texto o una imagen: Pegar tiene algo para pegar. */
 async function clipboardHasText(): Promise<boolean> {
   try {
@@ -624,6 +634,7 @@ app.whenReady().then(() => {
   installMenu();
   createWindow(startupFolder(process.argv, process.cwd()));
   void cleanPastedImages();
+  startUpdateChecks();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

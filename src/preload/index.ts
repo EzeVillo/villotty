@@ -3,6 +3,7 @@ import { isMenuCommand } from '../core/context-menu.ts';
 import type { ShellHistory } from '../core/history.ts';
 import type { Settings } from '../core/settings.ts';
 import type { ShellSpec } from '../core/shells.ts';
+import { readUpdateState } from '../core/updates.ts';
 import type { TabsAtStart, VillottyApi } from './api.ts';
 import { channels } from '../shared/channels.ts';
 
@@ -66,6 +67,19 @@ const api: VillottyApi = {
   },
   openSupport: (link) => {
     ipcRenderer.send(channels.openSupport, link);
+  },
+  updateState: async () => readUpdateState(await ipcRenderer.invoke(channels.updateState)),
+  onUpdateState: (listener) => {
+    const wrapped = (_event: unknown, state: unknown) => {
+      listener(readUpdateState(state));
+    };
+    ipcRenderer.on(channels.updateChanged, wrapped);
+    return () => {
+      ipcRenderer.removeListener(channels.updateChanged, wrapped);
+    };
+  },
+  updateCommand: (command) => {
+    ipcRenderer.send(channels.updateCommand, command);
   },
   onData: (listener) => {
     const wrapped = (_event: unknown, tabId: unknown, epoch: unknown, data: unknown) => {

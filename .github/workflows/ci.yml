@@ -33,6 +33,7 @@ jobs:
             artifacts: |
               release/*.exe
               release/*.zip
+              release/latest.yml
           - name: Linux
             os: ubuntu-24.04
             dist: --linux
@@ -40,6 +41,7 @@ jobs:
             artifacts: |
               release/*.AppImage
               release/*.deb
+              release/latest-linux.yml
           - name: Mac
             os: macos-latest
             dist: --mac
@@ -118,9 +120,11 @@ jobs:
           retention-days: 14
 
   # Con un tag vX.Y.Z (igual a la versión de package.json), junta los
-  # instaladores de los tres sistemas en un release en borrador. Se publica a
+  # instaladores de los tres sistemas en un release en borrador, con los
+  # latest*.yml de electron-updater y el update.json (versión y mínima
+  # obligatoria, de "villotty.minimumVersion" en package.json). Se publica a
   # mano desde GitHub: recién ahí lo ven los enlaces de la landing
-  # (releases/latest/download/...).
+  # (releases/latest/download/...) y la app al buscar actualizaciones.
   release:
     name: Release
     needs: test
@@ -140,11 +144,18 @@ jobs:
             exit 1
           fi
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
       - uses: actions/download-artifact@v8
         with:
           pattern: villotty-*
           path: release
           merge-multiple: true
+
+      - name: update.json
+        run: node scripts/release/update-json.ts release/update.json
 
       - name: Release en borrador
         env:

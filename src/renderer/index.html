@@ -15,6 +15,13 @@
       <button type="button" id="tab-new"></button>
       <button type="button" id="settings-open" disabled></button>
     </header>
+    <div id="update-bar" role="region" hidden>
+      <div class="update-texts" role="status">
+        <p id="update-text"></p>
+        <p id="update-detail"></p>
+      </div>
+      <div id="update-actions"></div>
+    </div>
     <p id="boot-error" role="status" hidden></p>
     <div id="panes">
       <section id="home" hidden>
@@ -162,6 +169,12 @@
       <div class="dialog-actions">
         <button type="button" id="settings-close"></button>
       </div>
+    </dialog>
+    <dialog id="update-dialog" aria-labelledby="update-title" aria-describedby="update-dialog-text">
+      <h2 id="update-title"></h2>
+      <p id="update-dialog-text"></p>
+      <p id="update-dialog-detail" class="hint" role="status"></p>
+      <div id="update-dialog-actions" class="dialog-actions"></div>
     </dialog>
     <script type="module" src="./src/renderer.ts"></script>
   </body>

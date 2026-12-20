@@ -20,4 +20,7 @@ export const channels = {
   tabsSave: 'tabs:save',
   openTab: 'tabs:open',
   openSupport: 'support:open',
+  updateState: 'update:state',
+  updateChanged: 'update:changed',
+  updateCommand: 'update:command',
 } as const;
