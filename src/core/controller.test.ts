@@ -939,6 +939,85 @@ test('el completado que llega después de varias fotos quietas entra al cuadro',
   vt.dispose();
 });
 
+test('un completado que tarda varios segundos también entra al cuadro', async () => {
+  const vt = createVirtualTerminal(60, 4);
+  await vt.write('PS> ');
+  const c = createController();
+  c.boxChanged('Get-Ch', 6, vt.snapshot());
+  await vt.write('Get-Ch');
+  c.keyForwarded('tab', vt.snapshot());
+  for (let i = 0; i < 60; i += 1) assert.equal(box(c.screenSettled(vt.snapshot())), undefined);
+  assert.equal(c.awaitingReread(), true);
+  await vt.write('\x1b[1;5H\x1b[KGet-ChildItem');
+  assert.equal(box(c.screenSettled(vt.snapshot())), 'Get-ChildItem');
+  assert.equal(c.awaitingReread(), false);
+  vt.dispose();
+});
+
+test('la espera del completado se espacia y se termina', async () => {
+  const vt = createVirtualTerminal(60, 4);
+  await vt.write('PS> ');
+  const c = createController();
+  c.boxChanged('Get-Ch', 6, vt.snapshot());
+  await vt.write('Get-Ch');
+  c.keyForwarded('tab', vt.snapshot());
+  let waited = 0;
+  let looks = 0;
+  assert.equal(c.rereadDelay(), 40);
+  while (c.awaitingReread() && looks < 1000) {
+    waited += c.rereadDelay();
+    looks += 1;
+    c.screenSettled(vt.snapshot());
+  }
+  assert.ok(waited > 10_000 && waited < 20_000, `esperó ${waited} ms`);
+  assert.ok(looks < 150, `miró ${looks} fotos`);
+  vt.dispose();
+});
+
+test('una foto ilegible mientras se espera un completado lento no vacía el cuadro ni avisa', async () => {
+  const vt = createVirtualTerminal(60, 4);
+  await vt.write('PS> ');
+  const c = createController();
+  c.boxChanged('Get-Ch', 6, vt.snapshot());
+  await vt.write('Get-Ch');
+  c.keyForwarded('tab', vt.snapshot());
+  for (let i = 0; i < 60; i += 1) c.screenSettled(vt.snapshot());
+  await vt.write('\x1b[2J\x1b[H');
+  const actions = c.screenSettled(vt.snapshot());
+  assert.equal(box(actions), undefined);
+  assert.equal(banner(actions), undefined);
+  vt.dispose();
+});
+
+test('si se escribe mientras se espera un completado lento, gana lo escrito', async () => {
+  const vt = createVirtualTerminal(60, 4);
+  await vt.write('PS> ');
+  const c = createController();
+  c.boxChanged('Get-Ch', 6, vt.snapshot());
+  await vt.write('Get-Ch');
+  c.keyForwarded('tab', vt.snapshot());
+  for (let i = 0; i < 60; i += 1) c.screenSettled(vt.snapshot());
+  assert.equal(c.rereadDelay(), 250);
+  c.boxChanged('dir', 3, vt.snapshot());
+  // Ya no se espera el completado: la línea vieja no pisa lo nuevo.
+  assert.equal(c.rereadDelay(), 40);
+  for (let i = 0; i < 10; i += 1) assert.equal(box(c.screenSettled(vt.snapshot())), undefined);
+  assert.equal(c.awaitingReread(), false);
+  vt.dispose();
+});
+
+test('con el cuadro vacío no se espera de más: lo que llega tarde no entra', async () => {
+  const vt = createVirtualTerminal(60, 4);
+  await vt.write('$ ');
+  const c = createController();
+  c.keyForwarded('up', vt.snapshot());
+  for (let i = 0; i < 60; i += 1) c.screenSettled(vt.snapshot());
+  assert.equal(c.awaitingReread(), false);
+  await vt.write('aviso de otro programa');
+  assert.equal(box(c.screenSettled(vt.snapshot())), undefined);
+  vt.dispose();
+});
+
 test('una tecla reenviada con el cuadro vacío se relee sin aceptar sugerencia', async () => {
   const vt = createVirtualTerminal(40, 4);
   await vt.write('$ ');

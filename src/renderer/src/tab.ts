@@ -1083,7 +1083,9 @@ export class ConsoleTab {
     } finally {
       this.applying = false;
     }
-    if (!this.direct && this.shellReady && this.controller.awaitingReread()) this.scheduleSettle();
+    if (!this.direct && this.shellReady && this.controller.awaitingReread()) {
+      this.scheduleSettle(this.controller.rereadDelay());
+    }
   }
 
   private applyAction(action: Action): void {

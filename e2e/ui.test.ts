@@ -431,6 +431,34 @@ test('shell integration: la shell marca dónde empieza la línea y Tab se relee 
   }
 });
 
+/** Define en la shell un completado que tarda 4 segundos en responder a `lento comp`. */
+function slowCompletion(): string {
+  if (process.platform === 'win32') {
+    return "Register-ArgumentCompleter -Native -CommandName lento -ScriptBlock { Start-Sleep 4; 'completado-tarde' }";
+  }
+  return "_lento() { sleep 4; COMPREPLY=(completado-tarde); }; complete -F _lento lento";
+}
+
+// En Mac la shell es zsh, que no tiene `complete` sin cargar antes su módulo.
+test('un completado que tarda varios segundos también entra al cuadro', { ...limit, skip: process.platform === 'darwin' }, async () => {
+  const box = activeBox(villotty.page);
+  await waitForQuietScreen(villotty);
+  await box.pressSequentially(slowCompletion());
+  await box.press('Enter');
+  await waitForBoxValue('', 'Enter no vació el cuadro');
+  await waitForQuietScreen(villotty);
+  await box.pressSequentially('lento comp');
+  await waitForQuietScreen(villotty);
+  await box.press('Tab');
+  await waitUntil(
+    villotty,
+    async () => (await box.inputValue()).startsWith('lento completado-tarde'),
+    15_000,
+    'el cuadro no tomó el completado lento',
+    async () => `cuadro: ${JSON.stringify(await box.inputValue())}\n--- pantalla ---\n${await screenText(villotty.page)}`,
+  );
+});
+
 test('shell integration apagada en Configuración: la consola nueva se abre como siempre', limit, async () => {
   const { page } = villotty;
   const file = path.join(villotty.userData, 'settings.json');

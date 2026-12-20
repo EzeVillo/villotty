@@ -150,6 +150,17 @@ interface CaretBehind {
 /** Fotos seguidas, ya quietas, en las que la línea puede seguir igual antes del redibujo. */
 const UNCHANGED_REREADS = 40;
 
+/**
+ * Con texto en el cuadro se sigue mirando, más espaciado: un completado puede
+ * tardar varios segundos (el primero de PowerShell en una máquina lenta, uno
+ * que consulta la red). Son unos 15 segundos más; si se escribe, se deja.
+ */
+const LATE_REREADS = 60;
+
+/** Cada cuánto se mira otra foto si el programa no manda nada. */
+const REREAD_MS = 40;
+const LATE_REREAD_MS = 250;
+
 interface Pending {
   readonly hintScreen: Screen;
   readonly hint: GridPos;
@@ -256,6 +267,11 @@ export class InputController {
   /** Quedó una relectura en vuelo: la próxima foto puede completar lo que esta todavía no mostró. */
   awaitingReread(): boolean {
     return this.pending !== null;
+  }
+
+  /** En cuánto mirar la próxima foto de la relectura en vuelo. */
+  rereadDelay(): number {
+    return this.pending && this.pending.unchanged >= UNCHANGED_REREADS ? LATE_REREAD_MS : REREAD_MS;
   }
 
   /** Hay algo que mirar cuando la salida se calme: texto, menú, fantasma o relectura. */
@@ -656,17 +672,27 @@ export class InputController {
     return detectSuggestions(prev, screen, anchor);
   }
 
+  /** Si la línea todavía puede cambiar por la tecla que armó esta relectura. */
+  private keepsLooking(pending: Pending): boolean {
+    // Con el cuadro vacío, aceptando una sugerencia o tras Ctrl+C no se espera
+    // de más: lo que llegue tarde puede ser salida de otra cosa.
+    const late = this.box !== '' && !pending.accept && !pending.quiet;
+    return pending.unchanged < UNCHANGED_REREADS + (late ? LATE_REREADS : 0);
+  }
+
   private reread(
     screen: Screen,
     pending: Pending,
     menu: SuggestionList | null,
   ): { anchor: GridPos | null; reading: string | null; actions: Action[] } {
+    // Tan tarde, una foto ilegible no dice nada de la tecla: no se avisa.
+    const quiet = pending.quiet || pending.unchanged >= UNCHANGED_REREADS;
     const marked = markedStart(screen);
     if (pending.hint.row >= 0 && pending.hintScreen.altScreen !== screen.altScreen) {
       this.invalidateReference();
       if (!marked) {
         const actions: Action[] = [];
-        if (!pending.quiet) this.markUnreadable(actions);
+        if (!quiet) this.markUnreadable(actions);
         return { anchor: null, reading: null, actions };
       }
     }
@@ -674,8 +700,8 @@ export class InputController {
     const text = anchor ? readInputLine(screen, anchor) : '';
     if (!anchor || !readIsReliable(screen, anchor, text, menu, pending.trusted || marked !== null)) {
       const actions: Action[] = [];
-      if (!pending.quiet) this.markUnreadable(actions);
-      else if (pending.unchanged < UNCHANGED_REREADS) {
+      if (!quiet) this.markUnreadable(actions);
+      else if (this.keepsLooking(pending)) {
         // El programa puede estar todavía en medio del redibujo: se mira otra foto.
         this.pending = { ...pending, unchanged: pending.unchanged + 1 };
       }
@@ -699,7 +725,7 @@ export class InputController {
     if (text === this.box) {
       // El programa a veces manda el redibujo después de varias fotos quietas
       // (el completado de PowerShell llega así). Se sigue mirando un rato.
-      if (!executed && pending.unchanged < UNCHANGED_REREADS) {
+      if (!executed && this.keepsLooking(pending)) {
         this.pending = { ...pending, unchanged: pending.unchanged + 1 };
       }
       return { anchor, reading: text, actions };
