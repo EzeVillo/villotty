@@ -162,16 +162,36 @@ body {
   line-height: 1;
 }
 
+/* Menús emergentes: el de las pestañas y el del punto de los comandos. */
+#tab-menu,
+.cmd-popup {
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  font-size: 13px;
+}
+
+#tab-menu button,
+.cmd-popup-action {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  text-align: left;
+}
+
+#tab-menu button:hover,
+#tab-menu button:focus-visible,
+.cmd-popup-action:hover:not(:disabled),
+.cmd-popup-action:focus-visible { background: #2a3548; outline: none; }
+
 #tab-menu {
   position: fixed;
   z-index: 6;
   min-width: 9rem;
   margin: 0;
-  padding: 4px;
-  background: var(--field);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
 }
 
 #tab-menu[hidden] { display: none; }
@@ -179,14 +199,7 @@ body {
 #tab-menu button {
   display: block;
   width: 100%;
-  padding: 6px 8px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  text-align: left;
 }
-
-#tab-menu button:hover { background: #2a3548; }
 
 /* Aviso de actualización opcional: una franja bajo las pestañas. */
 #update-bar {
@@ -232,13 +245,9 @@ body {
   font-size: 12.5px;
 }
 
-#update-actions button:hover,
-#update-dialog-actions button:hover:not(:disabled) { background: #2a3548; }
-
-#update-actions button[data-update="restart"],
-#update-actions button[data-update="download"],
-#update-dialog-actions button[data-update="restart"],
-#update-dialog-actions button[data-update="retry"] {
+/* El primero es siempre el principal (updatePrompt, src/core/updates.ts). */
+#update-actions button:first-child,
+#update-dialog-actions button:first-child {
   border-color: var(--focus);
 }
 
@@ -400,12 +409,6 @@ body {
   z-index: 30;
   min-width: 200px;
   max-width: min(420px, 90%);
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--raised);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
-  font-size: 13px;
 }
 
 .cmd-popup[hidden] { display: none; }
@@ -435,19 +438,6 @@ body {
   padding-top: 4px;
 }
 
-.cmd-popup-action {
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 5px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.cmd-popup-action:hover:not(:disabled),
-.cmd-popup-action:focus-visible { background: #2a3548; outline: none; }
 .cmd-popup-action:disabled { color: var(--muted); cursor: default; opacity: 0.6; }
 
 /* Marco del modo directo: encima de la terminal, sin atrapar el mouse. */
@@ -507,8 +497,6 @@ body {
   padding: 0 12px;
   font-size: 12.5px;
 }
-
-.sync-banner button:hover { background: #2a3548; }
 
 .pane.direct .sync-banner { display: none; }
 
@@ -666,6 +654,7 @@ label {
 select,
 button {
   font: inherit;
+  font-size: 13px;
   color: var(--text);
   background: var(--field);
   border: 1px solid var(--line);
@@ -683,6 +672,10 @@ button {
   cursor: pointer;
 }
 
+/* Con :where no pesa más que la regla de arriba: los botones con fondo
+   propio (pestañas, menús, elegidos) se quedan con el suyo. */
+button:where(:hover:not(:disabled)) { background: #2a3548; }
+
 button:disabled {
   opacity: 0.5;
   cursor: default;
@@ -697,8 +690,6 @@ button:disabled {
   padding: 0 6px 0 12px;
   font-size: 12.5px;
 }
-
-.direct-toggle:hover:not(:disabled) { background: #2a3548; }
 
 .direct-key {
   padding: 1px 6px;
@@ -820,24 +811,13 @@ select:focus-visible,
   margin-bottom: 14px;
 }
 
-#settings-dialog #language {
-  flex: 0 1 16rem;
-}
-
-#settings-dialog #default-shell {
+#settings-dialog select {
   flex: 0 1 20rem;
-  min-width: 0;
 }
 
 #settings-dialog .startup-row,
 #settings-dialog .direct-shortcut-row {
   margin-bottom: 14px;
-}
-
-#settings-dialog #startup,
-#settings-dialog #box-mode,
-#settings-dialog #shell-integration {
-  flex: 0 1 16rem;
 }
 
 #settings-dialog .shortcut-row .name {
@@ -965,8 +945,6 @@ select:focus-visible,
   padding: 6px 12px;
   font-size: 13px;
 }
-
-.home-shell:hover { background: #2a3548; }
 
 .home-shell.default {
   background: #3d5278;

@@ -1126,9 +1126,7 @@ function paintChrome(): void {
   languageLabel.textContent = t('settings.language');
   defaultShellLabel.textContent = t('settings.defaultShell');
   defaultShellHelp.textContent = t('settings.defaultShellHelp');
-  optionText(languageSelect, 'auto', 'settings.language.auto');
-  optionText(languageSelect, 'es', 'settings.language.es');
-  optionText(languageSelect, 'en', 'settings.language.en');
+  paintLanguageOptions(languageSelect);
   startupLabel.textContent = t('settings.startup');
   optionText(startupSelect, 'tabs', 'settings.startup.tabs');
   optionText(startupSelect, 'console', 'settings.startup.console');
@@ -1137,12 +1135,7 @@ function paintChrome(): void {
   homeTitle.textContent = t('app.name');
   homeTagline.textContent = t('home.tagline');
   homeLanguageLabel.textContent = t('settings.language');
-  // «Automático» dice a qué idioma da, para que se entienda aunque no sea el suyo.
-  const automatic = automaticLanguage() === 'es' ? 'settings.language.es' : 'settings.language.en';
-  const autoOption = homeLanguageSelect.querySelector('option[value="auto"]');
-  if (autoOption) autoOption.textContent = t('home.language.auto', { language: t(automatic) });
-  optionText(homeLanguageSelect, 'es', 'settings.language.es');
-  optionText(homeLanguageSelect, 'en', 'settings.language.en');
+  paintLanguageOptions(homeLanguageSelect);
   homeOpenTitle.textContent = t('home.open');
   homeQuestion.textContent = t('home.question');
   homeConsoleTitle.textContent = t('boxMode.console');
@@ -1181,6 +1174,16 @@ function paintChrome(): void {
 function optionText(select: HTMLSelectElement, value: string, key: MessageKey): void {
   const option = select.querySelector(`option[value="${value}"]`);
   if (option) option.textContent = t(key);
+}
+
+/** Las opciones de idioma: las mismas en el inicio y en Configuración. */
+function paintLanguageOptions(select: HTMLSelectElement): void {
+  // «Automático» dice a qué idioma da, para que se entienda aunque no sea el suyo.
+  const automatic = automaticLanguage() === 'es' ? 'settings.language.es' : 'settings.language.en';
+  const autoOption = select.querySelector('option[value="auto"]');
+  if (autoOption) autoOption.textContent = t('settings.language.auto', { language: t(automatic) });
+  optionText(select, 'es', 'settings.language.es');
+  optionText(select, 'en', 'settings.language.en');
 }
 
 function paintShortcutField(): void {
