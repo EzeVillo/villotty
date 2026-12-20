@@ -119,8 +119,11 @@ export const AUTO_DIRECT_PHOTOS = 2;
 /** Cuánto esperar para la foto de confirmación si la salida sigue quieta. */
 export const AUTO_DIRECT_RECHECK_MS = 150;
 
-/** `recheck`: la condición se vio una vez; hay que mirar otra foto asentada. */
-export type DirectVerdict = 'enter' | 'exit' | 'recheck' | null;
+/**
+ * `recheck`: la condición se vio una vez; hay que mirar otra foto asentada.
+ * `live`: terminó el borrador; el cuadro vuelve a mandar en vivo.
+ */
+export type DirectVerdict = 'enter' | 'exit' | 'live' | 'recheck' | null;
 
 const PASTE_NOTICE: MessageKey = 'notice.paste';
 const MULTILINE_NOTICE: MessageKey = 'notice.multiline';
@@ -129,6 +132,7 @@ function hasNewline(text: string): boolean {
   return /[\r\n]/.test(text);
 }
 const AUTO_DIRECT_NOTICE: MessageKey = 'direct.auto';
+const DRAFT_NOTICE: MessageKey = 'draft.notice';
 
 interface AnchorShot {
   readonly screen: Screen;
@@ -229,6 +233,11 @@ export class InputController {
    * a entrar solo hasta que la condición se corte.
    */
   private autoDeclined = false;
+  /**
+   * Fotos asentadas seguidas, durante el borrador, en las que la condición de
+   * entrada no se cumple. Hacen falta `AUTO_DIRECT_PHOTOS` para terminarlo.
+   */
+  private declineBreaks = 0;
   private generation = 0;
   private baseline: AnchorShot | null = null;
   private inputAnchor: AnchorShot | null = null;
@@ -274,9 +283,19 @@ export class InputController {
     return this.pending && this.pending.unchanged >= UNCHANGED_REREADS ? LATE_REREAD_MS : REREAD_MS;
   }
 
+  /**
+   * Borrador: la persona volvió al cuadro a mano y el programa sigue tomando
+   * cada tecla como una orden (pantalla alternativa, cursor oculto). Nada va
+   * en vivo; Enter lo pega todo junto y vuelve al modo directo (eso lo hace la
+   * vista: `draftSent`). Ver el punto 3 del spec.
+   */
+  drafting(): boolean {
+    return !this.direct && this.autoDeclined;
+  }
+
   /** Hay algo que mirar cuando la salida se calme: texto, menú, fantasma o relectura. */
   needsSettle(): boolean {
-    if (this.direct) return false;
+    if (this.direct || this.drafting()) return false;
     if (this.pending) return true;
     if (this.menu) return true;
     if (this.ghost) return true;
@@ -305,7 +324,7 @@ export class InputController {
   }
 
   handlesKey(kind: KeyKind): boolean {
-    if (this.direct || !this.forwardNavigation) return false;
+    if (this.direct || this.drafting() || !this.forwardNavigation) return false;
     if (kind === 'enter' || kind === 'escape') return this.menu !== null;
     if (kind === 'left' || kind === 'right') {
       if (this.menu?.layout === 'grid') return true;
@@ -323,6 +342,9 @@ export class InputController {
 
   /** `bracketedPaste`: el programa activó el modo 2004 y los saltos se mandan en vivo. */
   boxChanged(text: string, caret: number, screen: Screen | null, bracketedPaste = false): Action[] {
+    // En el borrador el texto se queda en el cuadro: la línea, para el
+    // controlador, sigue vacía hasta que se pegue o termine el borrador.
+    if (this.drafting()) return this.finish('boxChanged', null, null, []);
     const over = this.typedOver(text, caret);
     if (over !== null) {
       // El cierre ya está en la línea: sólo avanza el cursor del cuadro.
@@ -373,7 +395,7 @@ export class InputController {
    * Arma la relectura sin aceptar una sugerencia, igual que Tab.
    */
   injectKey(data: string, screen: Screen): Action[] {
-    if (this.direct || !this.forwardNavigation || data === '') return this.finish('injectKey', null, null, []);
+    if (this.direct || this.drafting() || !this.forwardNavigation || data === '') return this.finish('injectKey', null, null, []);
     this.browsing = false;
     this.arm(screen, false);
     return this.finish('injectKey', null, null, [{ type: 'write', data }]);
@@ -387,7 +409,7 @@ export class InputController {
    * mandado. Con el cuadro «Como un editor de texto» no: no se relee la línea.
    */
   canPasteToProgram(bracketedPaste: boolean): boolean {
-    return bracketedPaste && !this.direct && this.forwardNavigation && this.sync === 'known'
+    return bracketedPaste && !this.direct && !this.drafting() && this.forwardNavigation && this.sync === 'known'
       && this.sent === liveText(this.box, true) && this.caretAtEnd();
   }
 
@@ -401,7 +423,7 @@ export class InputController {
    * sigue escribiendo, la próxima edición la vuelve a leer (`rereadNextEdit`).
    */
   pasteToProgram(prefix: string, text: string, suffix: string, screen: Screen): Action[] {
-    if (this.direct || text === '') return this.finish('pasteToProgram', null, null, []);
+    if (this.direct || this.drafting() || text === '') return this.finish('pasteToProgram', null, null, []);
     const actions: Action[] = [];
     this.hideGhost(actions);
     if (this.box === '') this.captureBaseline(screen, '');
@@ -425,14 +447,14 @@ export class InputController {
    * cuadro no se enteró. Si no se puede leer, el aviso de siempre.
    */
   refresh(screen: Screen): Action[] {
-    if (this.direct) return this.finish('refresh', null, null, []);
+    if (this.direct || this.drafting()) return this.finish('refresh', null, null, []);
     this.arm(screen, false);
     return this.settle(screen, 'refresh');
   }
 
   /** Retroceso con el cuadro vacío: se reenvía, en cualquier estado de sincronía. */
   backspace(): Action[] {
-    if (this.direct || this.box !== '') return this.finish('backspace', null, null, []);
+    if (this.direct || this.drafting() || this.box !== '') return this.finish('backspace', null, null, []);
     return this.finish('backspace', null, null, [{ type: 'write', data: '\x7f' }]);
   }
 
@@ -482,7 +504,17 @@ export class InputController {
   }
 
   screenSettled(screen: Screen): Action[] {
+    if (this.drafting()) return this.finish('screenSettled', null, null, []);
     return this.settle(screen, 'screenSettled');
+  }
+
+  /**
+   * La vista pegó el borrador en el programa y vuelve al modo directo: el
+   * cuadro queda vacío, sin nada para deshacer.
+   */
+  draftSent(): Action[] {
+    if (!this.drafting()) return this.finish('draftSent', null, null, []);
+    return this.finish('draftSent', null, null, [{ type: 'setBox', text: '', caret: 0 }]);
   }
 
   /** Cómo se entró al modo directo (null fuera de él). */
@@ -498,7 +530,20 @@ export class InputController {
    */
   observeDirect(screen: Screen): DirectVerdict {
     const wantsEnter = shouldEnterDirect(screen);
-    if (!this.direct && !wantsEnter) this.autoDeclined = false;
+    if (this.drafting()) {
+      // El borrador termina con fotos seguidas sin la condición, no con una:
+      // los programas muestran el cursor un instante mientras redibujan.
+      this.autoStreak = null;
+      if (wantsEnter) {
+        this.declineBreaks = 0;
+        return null;
+      }
+      this.declineBreaks += 1;
+      if (this.declineBreaks < AUTO_DIRECT_PHOTOS) return 'recheck';
+      this.autoDeclined = false;
+      this.declineBreaks = 0;
+      return 'live';
+    }
     let want: 'enter' | 'exit' | null = null;
     if (this.direct) {
       if (shouldExitAutoDirect(this.directOrigin, screen)) want = 'exit';
@@ -527,6 +572,7 @@ export class InputController {
     this.directOrigin = origin;
     this.autoStreak = null;
     this.autoDeclined = false;
+    this.declineBreaks = 0;
     this.pending = null;
     this.rereadNextEdit = false;
     this.browsing = false;
@@ -551,6 +597,8 @@ export class InputController {
     this.directOrigin = null;
     this.autoStreak = null;
     this.autoDeclined = origin === 'manual' && shouldEnterDirect(screen);
+    this.declineBreaks = 0;
+    if (this.autoDeclined) return this.startDraft();
     // La foto de cuando se entró incluye lo que el modo directo fue escribiendo.
     // Se reemplaza por la pantalla actual: si no, esa salida parece un menú.
     // Al volver de la pantalla alternativa esa foto ya no sirve: el cursor del
@@ -578,7 +626,7 @@ export class InputController {
   interrupted(screen?: Screen): Action[] {
     const actions: Action[] = [{ type: 'write', data: '\x03' }];
     const hadMenu = this.menu !== null;
-    const located = screen && !this.direct ? this.locateStart(screen) : null;
+    const located = screen && !this.direct && !this.drafting() ? this.locateStart(screen) : null;
     this.clearLine(actions);
     if (screen && located) this.arm(screen, false, located, true);
     this.menu = null;
@@ -621,6 +669,7 @@ export class InputController {
     this.directOrigin = null;
     this.autoStreak = null;
     this.autoDeclined = false;
+    this.declineBreaks = 0;
     this.baseline = null;
     this.inputAnchor = null;
     this.promptPrefix = null;
@@ -636,6 +685,23 @@ export class InputController {
     if (hadMenu) actions.push({ type: 'hideMenu' });
     this.setBanner(false, actions);
     return this.finish('shellRestarted', null, null, actions);
+  }
+
+  /**
+   * Empieza el borrador. La línea, para el controlador, queda vacía: lo que
+   * tenga el cuadro es borrador y no se relee nada (el programa no tiene una
+   * línea de texto).
+   */
+  private startDraft(): Action[] {
+    const actions: Action[] = [];
+    this.clearLine(actions);
+    if (this.menu) {
+      this.menu = null;
+      actions.push({ type: 'hideMenu' });
+    }
+    this.hideGhost(actions);
+    actions.push({ type: 'notice', key: DRAFT_NOTICE });
+    return this.finish('exitDirect', null, null, actions);
   }
 
   private settle(screen: Screen, event: string): Action[] {

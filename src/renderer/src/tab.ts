@@ -374,6 +374,7 @@ export class ConsoleTab {
     this.box.disabled = true;
     this.shellSelect.value = '';
     this.run(this.controller.shellRestarted());
+    this.paintDraft();
     this.showMessage('shell.ended', { code: exitCode });
   }
 
@@ -439,6 +440,8 @@ export class ConsoleTab {
    */
   rereadLine(): void {
     if (this.disposed || this.direct || !this.shellReady || this.box.disabled) return;
+    // En el borrador el programa no tiene una línea de texto que leer.
+    if (this.controller.drafting()) return;
     const before = this.box.value;
     const actions = this.controller.refresh(this.takeScreen());
     this.run(actions);
@@ -572,8 +575,8 @@ export class ConsoleTab {
     this.syncText.textContent = t('sync.unread');
     this.syncFix.textContent = t('sync.fix');
     this.menu.setAttribute('aria-label', t('menu.suggestions'));
-    this.box.placeholder = t('box.placeholder');
     this.box.setAttribute('aria-label', t('box.label'));
+    this.paintDraft();
     this.shellLabelEl.textContent = t('shell.label');
     this.shellSelect.setAttribute('aria-label', t('shell.label'));
     this.directFlag.textContent = t('direct.flag');
@@ -653,7 +656,9 @@ export class ConsoleTab {
       }
 
       const settings = this.hooks.getSettings();
-      if (!settings.forwardNavigation && plainKey(ev) && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
+      // En el borrador el historial de la shell no tiene nada que hacer.
+      const recall = !settings.forwardNavigation && !this.controller.drafting();
+      if (recall && plainKey(ev) && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
         if (this.recallHistory(ev)) return;
       }
 
@@ -911,6 +916,7 @@ export class ConsoleTab {
     this.historyPlace = historyIdle();
     this.paintDirect();
     this.run(this.controller.shellRestarted());
+    this.paintDraft();
     this.shellReady = false;
     this.box.disabled = true;
     this.term.reset();
@@ -960,11 +966,13 @@ export class ConsoleTab {
     this.paintDirect();
     if (this.direct) {
       this.run(this.controller.enterDirect(this.takeScreen(), origin));
+      this.paintDraft();
       // Una pestaña de fondo que entra sola no se lleva el foco.
       if (this.hooks.isActive()) this.term.focus();
       return;
     }
     this.run(this.controller.exitDirect(this.takeScreen(), origin));
+    this.paintDraft();
     if (this.shellReady && this.hooks.isActive()) this.box.focus();
   }
 
@@ -973,6 +981,37 @@ export class ConsoleTab {
     this.directButton.setAttribute('aria-pressed', this.direct ? 'true' : 'false');
     this.directLabel.textContent = this.direct ? t('direct.back') : t('direct.mode');
     this.box.disabled = this.direct || !this.shellReady;
+    this.paintDraft();
+  }
+
+  /** El borrador se ve en el texto de ayuda del cuadro vacío y en una clase del panel. */
+  private paintDraft(): void {
+    const drafting = this.controller.drafting();
+    this.root.classList.toggle('draft', drafting);
+    this.box.placeholder = drafting ? t('draft.placeholder') : t('box.placeholder');
+  }
+
+  /**
+   * Enter en el borrador: el texto va al programa como un pegado, sin un
+   * Enter atrás, y la app vuelve al modo directo como si hubiera entrado sola.
+   * Sin el modo 2004 llegaría letra por letra, como órdenes: no se manda.
+   */
+  private submitDraft(): void {
+    const text = this.box.value;
+    if (text === '') {
+      this.showMessage('draft.notice');
+      return;
+    }
+    if (!this.term.modes.bracketedPasteMode) {
+      this.showMessage('draft.noPaste');
+      return;
+    }
+    this.run(this.controller.draftSent());
+    this.setDirect(true, 'auto');
+    // Ya en modo directo, el pegado de xterm.js llega al programa (onData),
+    // entre marcas y con los saltos como retornos.
+    this.term.paste(text);
+    this.showMessage('draft.sent');
   }
 
   /** Volver a ejecutar un comando marcado: sólo con la shell esperando y el cuadro a mano. */
@@ -998,6 +1037,10 @@ export class ConsoleTab {
   }
 
   private submitBox(): void {
+    if (this.controller.drafting()) {
+      this.submitDraft();
+      return;
+    }
     const text = this.box.value;
     const actions = this.controller.submitted(this.term.modes.bracketedPasteMode);
     const blocked = actions.some((action) => action.type === 'notice');
@@ -1286,6 +1329,12 @@ export class ConsoleTab {
     if (verdict === 'exit') {
       this.setDirect(false, 'auto');
       return;
+    }
+    if (verdict === 'live') {
+      // Terminó el borrador: el cuadro vuelve al espejo y manda lo que tiene,
+      // para que la línea del programa quede igual al cuadro.
+      this.paintDraft();
+      this.syncFromBox();
     }
     // La confirmación es otra foto asentada: si llega salida antes, el
     // temporizador se reinicia y la foto se toma cuando vuelva a calmarse.

@@ -38,6 +38,11 @@ export const en: Messages = {
   'direct.shortcut': 'Shortcut: {label}',
   'direct.auto': "Direct mode: what's running in the console uses the whole screen, so you're typing straight into it.",
 
+  'draft.notice': 'The program takes each key as a command: what you type stays here and Enter pastes it into the program.',
+  'draft.placeholder': 'Draft: the program takes each key as a command. Enter pastes what you type.',
+  'draft.sent': 'Pasted into the program. Back in direct mode: confirm it with whatever key the program uses.',
+  'draft.noPaste': "This program doesn't accept pastes (mode 2004 off): the text would reach it letter by letter, as commands. Nothing was sent; to type into it, use direct mode.",
+
   'sync.unread': "Couldn't read the program's line.",
   'sync.fix': 'Fix in direct mode',
 

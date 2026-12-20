@@ -1189,9 +1189,144 @@ test('volver al cuadro a mano no vuelve a entrar solo hasta que el programa camb
   c.exitDirect(vt.snapshot());
   for (let photo = 0; photo < 4; photo += 1) assert.equal(c.observeDirect(vt.snapshot()), null);
   await vt.write('\x1b[?25h');
-  assert.equal(c.observeDirect(vt.snapshot()), null);
+  assert.equal(settleDirect(c, vt.snapshot()), 'live');
   await vt.write('\x1b[?25l');
   assert.equal(settleDirect(c, vt.snapshot()), 'enter');
+  vt.dispose();
+});
+
+// Borrador (spec, punto 3): volver al cuadro a mano con un programa que toma
+// cada tecla como una orden. El caso del reporte: `n` en un TUI de revisión
+// pasaba a la entrada siguiente aunque el cuadro la mostrara como pendiente.
+
+/** Un TUI de menús abierto y la persona que vuelve al cuadro a mano. */
+async function draftOver(boxText = ''): Promise<{ vt: ReturnType<typeof createVirtualTerminal>; c: InputController; left: Action[] }> {
+  const vt = createVirtualTerminal(80, 10);
+  await vt.write('$ ');
+  const c = createController();
+  if (boxText !== '') {
+    c.boxChanged(boxText, boxText.length, vt.snapshot());
+    await vt.write(boxText);
+  }
+  await vt.write(`\x1b[?1049h\x1b[?25l${tuiFrame(0)}`);
+  c.enterDirect(vt.snapshot(), 'auto');
+  const left = c.exitDirect(vt.snapshot());
+  return { vt, c, left };
+}
+
+test('volver al cuadro a mano con un TUI de menús empieza un borrador y lo avisa', async () => {
+  const { vt, c, left } = await draftOver();
+  assert.equal(c.drafting(), true);
+  assert.deepEqual(notices(left), ['draft.notice']);
+  assert.equal(writes(left), '');
+  assert.equal(box(left), undefined);
+  assert.notEqual(banner(left), true, 'no hay una línea que leer: no aparece el aviso de línea ilegible');
+  vt.dispose();
+});
+
+test('en el borrador nada va al programa', async () => {
+  const { vt, c } = await draftOver();
+  const screen = vt.snapshot();
+  assert.equal(writes(c.boxChanged('n', 1, c.needsPreSendScreen('n') ? screen : null)), '', 'la n se queda en el cuadro');
+  assert.equal(writes(c.boxChanged('nf', 2, null, true)), '');
+  assert.equal(writes(c.boxChanged('nf\nq', 4, null, true)), '', 'tampoco los saltos con el modo 2004');
+  for (const kind of ['enter', 'tab', 'up', 'down', 'left', 'right', 'escape'] as const) {
+    assert.equal(c.handlesKey(kind), false, `${kind} es del cuadro`);
+  }
+  assert.equal(writes(c.injectKey('\x1b', screen)), '', 'Esc no va');
+  assert.equal(writes(c.injectKey('\x06', screen)), '', 'Ctrl+F no va');
+  assert.equal(writes(c.boxChanged('', 0, null)), '');
+  assert.equal(writes(c.backspace()), '', 'Retroceso con el cuadro vacío no va');
+  assert.equal(c.canPasteToProgram(true), false, 'una ruta soltada se queda en el cuadro');
+  assert.equal(writes(c.pasteToProgram('', 'a.png', ' ', screen)), '');
+  assert.deepEqual(c.screenSettled(screen), [], 'no hay menú ni relectura');
+  assert.deepEqual(c.refresh(screen), [], 'el atajo de releer no lee nada');
+  assert.equal(c.needsSettle(), false);
+  vt.dispose();
+});
+
+test('el borrador conserva lo que ya había en el cuadro', async () => {
+  const { vt, c, left } = await draftOver('git');
+  assert.equal(c.drafting(), true);
+  assert.equal(box(left), undefined, 'el cuadro no se toca');
+  assert.equal(writes(left), '');
+  vt.dispose();
+});
+
+test('Ctrl+C en el borrador sí llega al programa y vacía el cuadro', async () => {
+  const { vt, c } = await draftOver();
+  c.boxChanged('n', 1, null);
+  const stop = c.interrupted(vt.snapshot());
+  assert.equal(writes(stop), '\x03');
+  assert.equal(box(stop), '');
+  assert.equal(c.awaitingReread(), false);
+  vt.dispose();
+});
+
+test('pegar el borrador vacía el cuadro; al volver al modo directo termina', async () => {
+  const { vt, c } = await draftOver();
+  c.boxChanged('nota', 4, null);
+  assert.equal(box(c.draftSent()), '');
+  c.enterDirect(vt.snapshot(), 'auto');
+  assert.equal(c.drafting(), false);
+  assert.equal(c.directEntry(), 'auto');
+  vt.dispose();
+});
+
+test('fuera del borrador, draftSent no hace nada', () => {
+  assert.deepEqual(createController().draftSent(), []);
+});
+
+test('el borrador termina con dos fotos sin la condición, no con una', async () => {
+  const { vt, c } = await draftOver();
+  // Un redibujo que muestra el cursor un instante no lo termina.
+  await vt.write('\x1b[?25h');
+  assert.equal(c.observeDirect(vt.snapshot()), 'recheck');
+  await vt.write('\x1b[?25l');
+  assert.equal(c.observeDirect(vt.snapshot()), null);
+  assert.equal(c.drafting(), true);
+  await vt.write('\x1b[?25h');
+  assert.equal(settleDirect(c, vt.snapshot()), 'live');
+  assert.equal(c.drafting(), false);
+  vt.dispose();
+});
+
+test('al terminar el borrador, el cuadro vuelve al espejo y manda lo que tiene', async () => {
+  const { vt, c } = await draftOver();
+  c.boxChanged('ab', 2, null);
+  // El programa abre un campo de texto con el cursor visible.
+  await vt.write('\x1b[H\x1b[2JBranch: \x1b[?25h');
+  assert.equal(settleDirect(c, vt.snapshot()), 'live');
+  assert.equal(c.needsPreSendScreen('ab'), true, 'para el controlador, la línea estaba vacía');
+  assert.equal(writes(c.boxChanged('ab', 2, vt.snapshot())), 'ab');
+  await vt.write('ab');
+  assert.equal(writes(c.boxChanged('abc', 3, null)), 'c', 'y sigue en vivo');
+  vt.dispose();
+});
+
+test('dejar la pantalla alternativa también termina el borrador', async () => {
+  const { vt, c } = await draftOver();
+  await vt.write('\x1b[?25h\x1b[?1049l');
+  assert.equal(settleDirect(c, vt.snapshot()), 'live');
+  assert.equal(c.drafting(), false);
+  vt.dispose();
+});
+
+test('con el cursor visible (vim, less) volver al cuadro no es un borrador', async () => {
+  const vt = createVirtualTerminal(80, 10);
+  const c = createController();
+  await vt.write('\x1b[?1049h~\r\n~\r\n"a.txt" 2L');
+  c.enterDirect(vt.snapshot());
+  const left = c.exitDirect(vt.snapshot());
+  assert.equal(c.drafting(), false);
+  assert.deepEqual(notices(left), []);
+  vt.dispose();
+});
+
+test('reiniciar la shell termina el borrador', async () => {
+  const { vt, c } = await draftOver();
+  c.shellRestarted();
+  assert.equal(c.drafting(), false);
   vt.dispose();
 });
 

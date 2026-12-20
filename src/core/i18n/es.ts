@@ -36,6 +36,11 @@ export const es = {
   'direct.shortcut': 'Atajo: {label}',
   'direct.auto': 'Modo directo: lo que corre en la consola usa la pantalla entera, así que escribís directo en ella.',
 
+  'draft.notice': 'El programa toma cada tecla como una orden: lo que escribas queda acá y Enter lo pega en el programa.',
+  'draft.placeholder': 'Borrador: el programa toma cada tecla como una orden. Enter pega lo que escribas.',
+  'draft.sent': 'Pegado en el programa. Volviste al modo directo: aceptalo con la tecla que use el programa.',
+  'draft.noPaste': 'Este programa no acepta pegados (modo 2004 apagado): el texto le llegaría letra por letra, como órdenes. No se envió nada; para escribirle, usá el modo directo.',
+
   'sync.unread': 'No pude leer la línea del programa.',
   'sync.fix': 'Corregir en modo directo',
 

@@ -89,6 +89,11 @@ async function inDirect(): Promise<boolean> {
   return activePane(villotty.page).evaluate((pane) => pane.classList.contains('direct'));
 }
 
+/** La pestaña visible está en el borrador (volvió al cuadro con un programa que toma cada tecla como orden). */
+async function inDraft(): Promise<boolean> {
+  return activePane(villotty.page).evaluate((pane) => pane.classList.contains('draft'));
+}
+
 async function boxHasFocus(): Promise<boolean> {
   return activeBox(villotty.page).evaluate((box) => document.activeElement === box);
 }
@@ -203,6 +208,73 @@ test('un programa de pantalla completa pone la app sola en modo directo y la sac
   await waitForBox(10_000);
   await waitUntil(villotty, boxHasFocus, 5_000, 'el cuadro no recuperó el foco');
   await runProbe('tras-tui');
+});
+
+// Borrador (spec, punto 3): volver al cuadro a mano con un programa que toma
+// cada tecla como una orden. Las letras se quedan en el cuadro y Enter las
+// pega todas juntas; sin el modo 2004 no se manda nada.
+test('volver al cuadro con un programa de pantalla completa abierto: el cuadro es un borrador y Enter lo pega', limit, async () => {
+  const { page } = villotty;
+  const box = activeBox(page);
+  await box.pressSequentially('node menu.mjs');
+  await box.press('Enter');
+  await waitUntil(villotty, inDirect, 15_000, 'la app no entró sola en modo directo', async () => screenText(page));
+  await page.keyboard.press('Control+Shift+D');
+  await waitUntil(villotty, async () => !(await inDirect()), 5_000, 'el atajo no volvió al cuadro');
+  await waitForBox(5_000);
+  assert.ok(await inDraft(), 'el cuadro no quedó como borrador');
+  assert.match(await box.getAttribute('placeholder') ?? '', /Borrador|Draft/);
+
+  // k bajaría una opción y q cerraría el programa: se quedan en el cuadro.
+  await box.pressSequentially('kq');
+  await waitForQuietScreen(villotty);
+  assert.match(await screenText(page), /> \[ Choose the branch \]/, 'una letra del borrador llegó al programa');
+  assert.equal(await box.inputValue(), 'kq');
+  assert.equal(await inDirect(), false, 'la app volvió sola al modo directo');
+
+  // Enter lo pega entero (no como órdenes) y vuelve al modo directo.
+  await box.press('Enter');
+  await waitForScreen(villotty, (text) => text.includes('Pegado: kq'), 10_000, 'el borrador no llegó como pegado');
+  await waitUntil(villotty, inDirect, 5_000, 'Enter no volvió al modo directo');
+  assert.equal(await inDraft(), false);
+  assert.equal(await box.inputValue(), '', 'el cuadro no se vació al pegar');
+  assert.match(await screenText(page), /> \[ Choose the branch \]/, 'el pegado se tomó como órdenes');
+
+  await page.keyboard.press('q');
+  await waitUntil(villotty, async () => !(await inDirect()), 10_000, 'la app no salió del modo directo al terminar el programa', async () => screenText(page));
+  await waitForBox(10_000);
+  await runProbe('tras-borrador');
+});
+
+test('en el borrador, si el programa no acepta pegados, Enter no manda nada', limit, async () => {
+  const { page } = villotty;
+  const box = activeBox(page);
+  await box.pressSequentially('node menu.mjs --sin-pegado');
+  await box.press('Enter');
+  await waitUntil(villotty, inDirect, 15_000, 'la app no entró sola en modo directo', async () => screenText(page));
+  await page.keyboard.press('Control+Shift+D');
+  await waitUntil(villotty, async () => !(await inDirect()), 5_000, 'el atajo no volvió al cuadro');
+  await waitForBox(5_000);
+  assert.ok(await inDraft(), 'el cuadro no quedó como borrador');
+
+  await box.pressSequentially('k');
+  await box.press('Enter');
+  await waitUntil(
+    villotty,
+    async () => /2004/.test(await activePane(page).locator('.notice').textContent() ?? ''),
+    5_000,
+    'no apareció el aviso de que el programa no acepta pegados',
+  );
+  await waitForQuietScreen(villotty);
+  assert.equal(await box.inputValue(), 'k', 'el borrador no se quedó en el cuadro');
+  assert.equal(await inDirect(), false);
+  assert.match(await screenText(page), /> \[ Choose the branch \]/, 'algo del borrador llegó al programa');
+
+  // Ctrl+C sí llega: cierra el programa, vacía el cuadro y termina el borrador.
+  await box.press('Control+C');
+  await waitForBoxValue('', 'Ctrl+C no vació el cuadro');
+  await waitUntil(villotty, async () => !(await inDraft()), 10_000, 'el borrador no terminó al cerrar el programa', async () => screenText(page));
+  await runProbe('tras-sin-pegado');
 });
 
 test('el atajo del modo directo manda el teclado al programa y vuelve al cuadro', limit, async () => {
