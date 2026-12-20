@@ -43,6 +43,7 @@ Las terminales cambian los atajos de siempre, y seleccionar, copiar y pegar es i
 ```
 
 - **Consola real:** pseudoterminal del sistema (ConPTY en Windows, pty en Mac y Linux) vía `node-pty`, en el proceso principal de Electron.
+- **Modo de entrada de Windows:** ConPTY pide `CSI ? 9001 h` para recibir las teclas como eventos de consola. xterm.js no lo implementa; la app sigue el pedido y, mientras está activo, manda así sólo las teclas que VT confunde (Enter con Ctrl o Shift, que en VT son `\r`). El resto va como VT, que ConPTY también acepta (`src/core/win32-input.ts`).
 - **Emulador y vista:** `xterm.js` en el renderer. Interpreta la salida y dibuja la grilla. Las heurísticas trabajan sobre una foto inmutable de esa grilla (`Screen`, en `src/core/screen.ts`), armada con `snapshotFromTerminal`.
 - **Tamaño sincronizado:** la consola tiene siempre las mismas columnas y filas que el área de la vista.
 

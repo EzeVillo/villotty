@@ -46,6 +46,7 @@ import type { ShellSpec } from '../../core/shells.ts';
 import { currentLanguage, t } from './i18n.ts';
 import { rowsFromBuffer, snapshotFromTerminal, trackCursorVisibility, type BufferLike } from '../../core/snapshot.ts';
 import { trackPromptMarks, type PromptMarks } from '../../core/prompt-marks.ts';
+import { trackWin32InputMode, win32KeySequence } from '../../core/win32-input.ts';
 import { tabTitle, tabTitleSource } from '../../core/tabs.ts';
 import type { VillottyApi } from '../../preload/api.ts';
 
@@ -75,6 +76,8 @@ export class ConsoleTab {
   private readonly term: Terminal;
   private readonly fit: FitAddon;
   private readonly cursorTracker: { readonly visible: boolean; dispose(): void };
+  /** ConPTY pidió el modo de entrada de Windows. Ver src/core/win32-input.ts. */
+  private readonly win32Input: { readonly enabled: boolean; reset(): void; dispose(): void };
   /** Marcas OSC 133 de la shell: dónde empieza la línea, si la shell lo dice. */
   private readonly marks: PromptMarks;
   private readonly controller = createController();
@@ -183,6 +186,7 @@ export class ConsoleTab {
     this.fit = new FitAddon();
     this.term.loadAddon(this.fit);
     this.cursorTracker = trackCursorVisibility(this.term);
+    this.win32Input = trackWin32InputMode(this.term);
     this.marks = trackPromptMarks(this.term);
     this.commands = trackCommands(this.term as unknown as CommandTerminalLike);
     this.commandView = new CommandMarkView(this.term, this.commands, this.view, {
@@ -270,8 +274,30 @@ export class ConsoleTab {
     });
     // En modo directo xterm.js manda ^C aunque haya selección: con selección,
     // Ctrl+C copia (también frena el `keypress` de la misma tecla).
+    // Con el modo de entrada de Windows pedido, las teclas que VT confunde
+    // (Ctrl+Enter es `\r`, como Enter) van como evento de consola.
     this.term.attachCustomKeyEventHandler((ev) => {
       if (!this.direct || ev.type === 'keyup') return true;
+      if (this.win32Input.enabled && !ev.isComposing) {
+        const sequence = win32KeySequence({
+          code: ev.code,
+          ctrlKey: ev.ctrlKey,
+          altKey: ev.altKey,
+          shiftKey: ev.shiftKey,
+          metaKey: ev.metaKey,
+          altGraph: ev.getModifierState('AltGraph'),
+          numLock: ev.getModifierState('NumLock'),
+          capsLock: ev.getModifierState('CapsLock'),
+        });
+        if (sequence) {
+          ev.preventDefault();
+          if (ev.type === 'keydown' && this.shellReady) {
+            if (this.hooks.villotty.debug) console.info(`[villotty ${this.id}] directo ${JSON.stringify(sequence)}`);
+            this.send(sequence);
+          }
+          return false;
+        }
+      }
       if (!directCtrlCCopies(this.hooks.villotty.platform, ev, this.term.hasSelection())) return true;
       ev.preventDefault();
       if (ev.type === 'keydown') this.copySelection(true);
@@ -318,6 +344,7 @@ export class ConsoleTab {
     window.clearTimeout(this.settleTimer);
     this.observer?.disconnect();
     this.cursorTracker.dispose();
+    this.win32Input.dispose();
     this.marks.dispose();
     this.commandView.dispose();
     this.commands.dispose();
@@ -887,6 +914,7 @@ export class ConsoleTab {
     this.shellReady = false;
     this.box.disabled = true;
     this.term.reset();
+    this.win32Input.reset();
     this.marks.reset();
     this.commands.reset();
     this.commandView.closePopup(false);

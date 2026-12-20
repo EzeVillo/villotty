@@ -10,6 +10,7 @@
 // de cómo cita cada shell:
 // - e2e/fixtures/completer.mjs: una línea con un menú de completado debajo.
 // - scripts/tui/menu.mjs: un menú de pantalla completa que se maneja con teclas.
+// - e2e/fixtures/keys.mjs: muestra en hexadecimal lo que le llega por la entrada.
 //
 // La consola por defecto es la de cada sistema: PowerShell en Windows, bash en
 // Linux (Docker) y zsh en Mac. Las tres se abren con shell integration (las
@@ -41,6 +42,7 @@ before(async () => {
   villotty = await launchVillotty();
   fs.copyFileSync(path.join(root, 'e2e', 'fixtures', 'completer.mjs'), path.join(villotty.folder, 'completer.mjs'));
   fs.copyFileSync(path.join(root, 'scripts', 'tui', 'menu.mjs'), path.join(villotty.folder, 'menu.mjs'));
+  fs.copyFileSync(path.join(root, 'e2e', 'fixtures', 'keys.mjs'), path.join(villotty.folder, 'keys.mjs'));
   await waitForBox();
   await waitUntil(villotty, () => villotty.page.locator('#tab-new').isEnabled(), 30_000, 'la app no terminó de arrancar');
 });
@@ -230,6 +232,34 @@ test('el atajo del modo directo manda el teclado al programa y vuelve al cuadro'
   await waitUntil(villotty, async () => !(await inDirect()), 5_000, 'el botón no volvió al cuadro');
   await waitForBox(5_000);
   await runProbe('tras-directo');
+});
+
+// ConPTY pide el modo de entrada de Windows (`CSI ? 9001 h`): con él, la
+// tecla llega como evento de consola con sus modificadores. Sin él, Ctrl+Enter
+// sería un Enter más (0d) para el programa.
+test('en Windows, Ctrl+Enter llega al programa distinto de Enter', { ...limit, skip: process.platform !== 'win32' }, async () => {
+  const { page } = villotty;
+  const box = activeBox(page);
+  await box.pressSequentially('node keys.mjs');
+  await box.press('Enter');
+  await waitForScreen(villotty, (text) => text.includes('teclas listas'), 15_000, 'el programa de teclas no arrancó');
+  await page.keyboard.press('Control+Shift+D');
+  await waitUntil(villotty, inDirect, 5_000, 'el atajo no activó el modo directo');
+
+  await page.keyboard.press('Enter');
+  await waitForScreen(villotty, (text) => text.includes('recibido: 0d'), 10_000, 'Enter no llegó como 0d');
+  await page.keyboard.press('Control+Enter');
+  await waitForScreen(villotty, (text) => text.includes('recibido: 0a'), 10_000, 'Ctrl+Enter no llegó como 0a');
+  // Una tecla común sigue llegando igual que siempre.
+  await page.keyboard.press('x');
+  await waitForScreen(villotty, (text) => text.includes('recibido: 78'), 10_000, 'x no llegó como 78');
+
+  await page.keyboard.press('q');
+  await waitForScreen(villotty, (text) => text.includes('recibido: 71'), 10_000, 'q no llegó');
+  await page.keyboard.press('Control+Shift+D');
+  await waitUntil(villotty, async () => !(await inDirect()), 5_000, 'el atajo no volvió al cuadro');
+  await waitForBox(5_000);
+  await runProbe('tras-teclas');
 });
 
 test('como consola, ↑ con el cuadro vacío trae el comando anterior de la shell', limit, async () => {
