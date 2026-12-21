@@ -21,7 +21,7 @@ export const copy = {
 
     'hero.titleHtml': 'Escribí en la consola como escribís en <mark>cualquier lado</mark>.',
     'hero.leadHtml':
-      'Villotty abre tu consola de siempre (PowerShell, bash, zsh) y le pone abajo un cuadro de texto como el de cualquier chat. Seleccionás con el mouse y escribís encima, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace, <kbd>Ctrl</kbd>+<kbd>V</kbd> pega. Lo que escribís llega a la consola al instante.',
+      'Villotty abre tu consola de siempre (PowerShell, bash, zsh) y le pone abajo un cuadro de texto como el de cualquier chat. Seleccionás con el mouse y escribís encima, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace, <kbd>Ctrl</kbd>+<kbd>V</kbd> pega. <kbd>Ctrl</kbd>+<kbd>C</kbd> copia lo que seleccionaste; si no hay nada, corta el programa como siempre. Lo que escribís llega a la consola al instante.',
     'hero.cta': 'Descargar gratis',
     'hero.ctaWindows': 'Descargar para Windows',
     'hero.ctaMac': 'Descargar para Mac',
@@ -196,7 +196,7 @@ export const copy = {
 
     'hero.titleHtml': 'Type in your terminal like you type <mark>everywhere else</mark>.',
     'hero.leadHtml':
-      'Villotty opens your usual shell (PowerShell, bash, zsh) and puts a text box under it, like the one in any chat app. Select with the mouse and type over it, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>V</kbd> pastes. What you type reaches the shell as you type it.',
+      'Villotty opens your usual shell (PowerShell, bash, zsh) and puts a text box under it, like the one in any chat app. Select with the mouse and type over it, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>V</kbd> pastes. <kbd>Ctrl</kbd>+<kbd>C</kbd> copies your selection; with nothing selected, it stops the program as usual. What you type reaches the shell as you type it.',
     'hero.cta': 'Download for free',
     'hero.ctaWindows': 'Download for Windows',
     'hero.ctaMac': 'Download for Mac',
