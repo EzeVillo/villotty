@@ -14,6 +14,12 @@ import { activeBox, closeVillotty, launchVillotty, waitUntil, type Villotty } fr
 
 const limit = { timeout: 120_000 };
 
+/** Retiene el cierre de la app; vive en el proceso principal de Electron. */
+interface QuitHold {
+  requested: boolean;
+  release(): unknown;
+}
+
 let policy: Record<string, string> = {};
 let server: http.Server;
 let feed = '';
@@ -121,8 +127,34 @@ test('una versión obligatoria: diálogo sin «Más tarde» que no deja usar la 
   assert.equal(await page.locator('#tablist .tab').count(), tabs);
   assert.equal(await activeBox(page).inputValue(), '');
 
-  // «Salir» cierra la app.
-  const exited = new Promise<void>((resolve) => villotty.app.once('close', () => resolve()));
-  await dialog.locator('[data-update="quit"]').click();
-  await exited;
+  // «Salir» cierra la app. Si se cerrara durante el clic, Playwright podría
+  // perder la conexión antes de confirmarlo y la prueba fallaría según quién
+  // llegue primero. Por eso el pedido de cierre se retiene y se anota:
+  // el clic termina con la app abierta, y después se la cierra de verdad.
+  await villotty.app.evaluate(({ app }) => {
+    const hold: QuitHold = {
+      requested: false,
+      release: () => app.removeListener('before-quit', onQuit),
+    };
+    const onQuit = (event: { preventDefault(): void }): void => {
+      event.preventDefault();
+      hold.requested = true;
+    };
+    app.on('before-quit', onQuit);
+    (globalThis as { quitHold?: QuitHold }).quitHold = hold;
+  });
+  try {
+    await dialog.locator('[data-update="quit"]').click();
+    await waitUntil(
+      villotty,
+      () => villotty.app.evaluate(() => (globalThis as { quitHold?: QuitHold }).quitHold?.requested === true),
+      10_000,
+      '«Salir» no pidió cerrar la app',
+    );
+  } finally {
+    // Aunque falle: retenida, la app tampoco se cerraría al terminar la prueba.
+    await villotty.app.evaluate(() => (globalThis as { quitHold?: QuitHold }).quitHold?.release());
+  }
+  await closeVillotty(villotty);
+  current = undefined;
 });
