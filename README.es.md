@@ -11,7 +11,7 @@ Villotty abre tu consola de siempre (PowerShell, bash, zsh) y le pone abajo un c
 
 Es gratis, de código abierto y no pide cuenta.
 
-![Villotty: arriba, una consola con bash; abajo, el cuadro de texto con una frase seleccionada](site/public/img/es/box.webp)
+![Villotty: se escribe un comando de git en el cuadro de texto, se selecciona una parte con el mouse y se escribe encima, Ctrl+Z deshace y Enter lo ejecuta](docs/demo-es.gif)
 
 ## Por qué
 

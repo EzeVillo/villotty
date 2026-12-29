@@ -11,7 +11,7 @@ Villotty opens your usual shell (PowerShell, bash, zsh) and puts a text box belo
 
 It's free, open source, and doesn't ask for an account.
 
-![Villotty: a bash terminal on top; below, the text box with a phrase selected](site/public/img/en/box.webp)
+![Villotty: a git command is typed in the text box, part of it is selected with the mouse and typed over, Ctrl+Z undoes it and Enter runs it](docs/demo-en.gif)
 
 ## Why
 
